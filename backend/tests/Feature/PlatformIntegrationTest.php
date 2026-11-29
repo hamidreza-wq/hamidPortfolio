@@ -72,6 +72,29 @@ class PlatformIntegrationTest extends TestCase
         $this->get('/admin/notifications')->assertOk()->assertSee('No notifications recorded');
     }
 
+    public function test_dependency_audit_without_composer_or_npm_is_unavailable_not_a_high_alert(): void
+    {
+        app(Notices::class)->put('dependencies', 'updates', 'high', 'Dependency checks need review', 'Earlier false alarm.', 'admin.platform.updates');
+        $path = getenv('PATH');
+        $serverPath = $_SERVER['PATH'] ?? null;
+        putenv('PATH='.sys_get_temp_dir().'/no-dependency-tools');
+        $_SERVER['PATH'] = getenv('PATH');
+
+        try {
+            $this->artisan('platform:audit')->assertSuccessful();
+        } finally {
+            putenv('PATH='.$path);
+            $_SERVER['PATH'] = $serverPath ?? $path;
+        }
+
+        $run = PlatformRun::where('kind', 'dependencies')->latest('id')->firstOrFail();
+        $this->assertSame('unavailable', $run->status);
+        $this->assertStringContainsString('not installed on this server', $run->message);
+        $this->assertCount(5, $run->summary);
+        $this->assertNull($run->summary[0]['exit_code']);
+        $this->assertNotNull(PlatformNotice::where('fingerprint', hash('sha256', 'dependencies'))->value('resolved_at'));
+    }
+
     public function test_no_official_release_records_a_failure_not_a_fake_update(): void
     {
         Http::fake(['api.github.com/*' => Http::response([], 404)]);
