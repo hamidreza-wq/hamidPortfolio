@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\ContactMessage;
+use App\Services\Alerts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -12,6 +13,10 @@ class ContactMessageController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'in:unread,read,archived'],
+        ]);
         $messages = ContactMessage::query()
             ->when($request->filled('q'), fn ($query) => $query->where(function ($subQuery) use ($request) {
                 $term = '%'.$request->string('q')->toString().'%';
@@ -34,18 +39,21 @@ class ContactMessageController extends Controller
             'internal_note' => ['nullable', 'string', 'max:3000'],
         ]);
 
-        $contactMessage->update([
-            ...$validated,
-            'archived_at' => $validated['status'] === 'archived' ? now() : null,
-        ]);
+        DB::transaction(function () use ($request, $contactMessage, $validated): void {
+            $contactMessage->update([
+                ...$validated,
+                'archived_at' => $validated['status'] === 'archived' ? now() : null,
+            ]);
+            AuditLog::create([
+                'user_id' => $request->user()->id,
+                'action' => 'contact_message.updated',
+                'subject_type' => 'contact_message',
+                'subject_id' => $contactMessage->id,
+                'ip_address' => $request->ip(),
+            ]);
+        });
 
-        AuditLog::create([
-            'user_id' => $request->user()->id,
-            'action' => 'contact_message.updated',
-            'subject_type' => 'contact_message',
-            'subject_id' => $contactMessage->id,
-            'ip_address' => $request->ip(),
-        ]);
+        app(Alerts::class)->inboxChanged();
 
         return back()->with('status', 'Message updated.');
     }
@@ -62,6 +70,8 @@ class ContactMessageController extends Controller
             ]);
             $contactMessage->delete();
         });
+
+        app(Alerts::class)->inboxChanged();
 
         return back()->with('status', 'Message deleted.');
     }

@@ -7,6 +7,7 @@ use App\Models\PortfolioSetting;
 use App\Models\Project;
 use App\Models\Skill;
 use App\Models\SkillCategory;
+use App\Models\SocialLink;
 use App\Models\ThemePreset;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -20,7 +21,7 @@ class PortfolioSeeder extends Seeder
             'professional_title' => 'Software Developer',
             'github_url' => 'https://github.com/hamidreza-wq',
             'site_title' => 'Hamid Reza Bayat — Software Developer',
-            'site_description' => 'A small universe of useful software, carefully built.',
+            'site_description' => 'Explore Hamid Reza Bayat\'s software development portfolio: Laravel and React web applications, desktop tools, and thoughtful solutions to real-world problems.',
             'color_background' => '#070811',
             'color_foreground' => '#f3f1f8',
             'color_primary' => '#ad91ff',
@@ -33,6 +34,15 @@ class PortfolioSeeder extends Seeder
             'border_radius' => 12,
             'footer_text' => 'Made with curiosity, somewhere on Earth.',
         ]);
+
+        if (SocialLink::query()->doesntExist()) {
+            $settings = PortfolioSetting::findOrFail(1);
+            foreach (['github' => $settings->github_url, 'linkedin' => $settings->linkedin_url] as $platform => $url) {
+                if ($url && SocialLink::urlMatchesPlatform($url, $platform)) {
+                    SocialLink::create(['platform' => $platform, 'url' => $url, 'sort_order' => (SocialLink::max('sort_order') ?? 0) + 10]);
+                }
+            }
+        }
 
         $sections = [
             ['home', 'Hero', 'A universe of useful ideas.', 'DIGITAL CRAFT', "I'm Hamid Reza Bayat — I build thoughtful software for real-world problems, from web platforms to tools that work right on your desktop.", 0],
@@ -71,6 +81,7 @@ class PortfolioSeeder extends Seeder
                 'category' => $category,
                 'category_label' => $categoryLabel,
                 'repository_url' => 'https://github.com/hamidreza-wq/'.$repo,
+                'repository_is_public' => $repo === 'officeConverters',
                 'description' => $description,
                 'details' => $details,
                 'technologies' => $technologies,
