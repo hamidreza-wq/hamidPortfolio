@@ -22,7 +22,7 @@
 </div>
 <section class="panel" style="margin-bottom:14px">
   <div class="panel-head"><h2>First-party pageviews · last 30 days</h2><span class="status-pill">Recording</span></div>
-  <p class="card-help">Counts successful public HTML page loads, not unique visitors. These first-party records do not store cookies, IP addresses, full referrer URLs, or user-agent strings. Google Analytics is separate and consent-based.</p>
+  <p class="card-help">Counts successful public HTML page loads, not unique visitors. Signed-in administrators, the site's own checks and known bots are excluded. These first-party records do not store cookies, IP addresses, full referrer URLs, or user-agent strings. Google Analytics is separate and consent-based.</p>
   <div role="img" aria-label="Daily first-party pageviews during the last 30 days" style="display:grid;grid-template-columns:repeat(30,minmax(0,1fr));align-items:end;gap:4px;min-height:145px;padding:12px 0 0">
     @foreach($dailyViews as $index => $day)
       <div title="{{ $day['label'] }}: {{ $day['views'] }} pageviews" style="display:flex;height:125px;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px">
