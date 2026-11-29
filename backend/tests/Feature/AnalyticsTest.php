@@ -38,6 +38,33 @@ class AnalyticsTest extends TestCase
         $this->assertDatabaseMissing('page_views', ['path' => '/?campaign=summer']);
     }
 
+    public function test_first_party_analytics_ignores_own_monitors_bots_and_signed_in_administrators(): void
+    {
+        $project = Project::firstOrFail();
+        $project->update(['is_published' => true]);
+        $path = '/projects/'.$project->slug;
+
+        $this->withHeader('User-Agent', 'HamidPortfolio-Monitor')->get('/')->assertOk();
+        $this->withHeader('User-Agent', 'HamidPortfolio-Monitor')->get($path)->assertOk();
+        $this->withHeader('User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')->get('/')->assertOk();
+        $this->withHeader('User-Agent', 'LinkedInBot/1.0 (compatible; Mozilla/5.0)')->get($path)->assertOk();
+        $this->withHeader('User-Agent', 'facebookexternalhit/1.1')->get('/')->assertOk();
+        $this->withHeader('User-Agent', 'curl/8.5.0')->get('/')->assertOk();
+        $this->withHeader('User-Agent', '')->get('/')->assertOk();
+        $this->assertSame(0, PageView::count());
+
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin)->get('/')->assertOk();
+        $this->actingAs($admin)->get($path)->assertOk();
+        $this->assertSame(0, PageView::count());
+
+        auth()->logout();
+        $this->withHeader('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36')
+            ->get($path)->assertOk();
+        $this->assertSame(1, PageView::count());
+        $this->assertDatabaseHas('page_views', ['path' => $path]);
+    }
+
     public function test_analytics_dashboard_is_admin_only_and_reports_first_party_pageviews(): void
     {
         PageView::create(['path' => '/', 'referrer_host' => 'example.org']);

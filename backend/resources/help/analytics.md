@@ -15,5 +15,6 @@ The Analytics page shows how people find and use your site, from three sources t
 ## Good to know
 
 - Pageview counts are page loads, not unique visitors. One person viewing three pages counts as three.
+- Page loads while you are signed in to the dashboard, the site's own health, SEO and self-test checks, and known search crawlers, link previews and scripted clients are not counted. Counts recorded before this change still include them.
 - Search Console data arrives about three days late. That's normal.
 - Pageview records are deleted after 90 days.
