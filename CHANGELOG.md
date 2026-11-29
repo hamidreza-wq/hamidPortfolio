@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.2 - 2026-11-29
+
+Schema-preserving (12 → 12): install with the dashboard's Update button.
+
+- The nightly dependency audit no longer raises a high-priority "Dependency
+  checks need review" notice when Composer and npm aren't installed on the
+  server (every command exited 127, so nothing was audited). It now records
+  the run as unavailable and resolves the notice. Real failures and advisories
+  still raise it. CI runs `composer audit` and `npm audit` on every change.
+
 ## 0.4.1 - 2026-11-29
 
 Schema-preserving (12 → 12): install with the dashboard's Update button.
