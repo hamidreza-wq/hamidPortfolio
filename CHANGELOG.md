@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.1 - 2026-11-29
+
+Schema-preserving (12 → 12): install with the dashboard's Update button.
+
+- First-party pageviews no longer count the site's own health, SEO and
+  self-test crawls (`HamidPortfolio-Monitor`), signed-in administrators, empty
+  user agents, or known crawlers, link previews and scripted clients. The user
+  agent is only inspected, never stored. Counts recorded before this release
+  still include those requests.
+
 ## 0.4.0 - 2026-11-26
 
 The admin dashboard release. **Database schema 3 → 12**, so this release is
