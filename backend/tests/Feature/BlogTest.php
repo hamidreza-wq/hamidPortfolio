@@ -212,7 +212,12 @@ class BlogTest extends TestCase
         $this->assertStringContainsString('<header class="site-bar">', $html);
         $this->assertStringContainsString('<title>Short one — '.PortfolioSetting::find(1)->name.'</title>', $this->get('/blog/short-one')->getContent());
 
-        $this->assertStringContainsString('on AI, Models and Cooking', html_entity_decode($this->get('/blog')->getContent(), ENT_QUOTES), 'the blog description names its topics');
+        // The posts share a publish second, so the topic order isn't fixed; each topic must be named.
+        preg_match('~<meta name="description" content="([^"]*)">~', html_entity_decode($this->get('/blog')->getContent(), ENT_QUOTES), $description);
+        foreach (['AI', 'Models', 'Cooking'] as $topic) {
+            $this->assertMatchesRegularExpression('~\b'.$topic.'\b~', $description[1], 'the blog description names its topics');
+        }
+        $this->assertStringContainsString(' on ', $description[1]);
     }
 
     public function test_site_verification_tags_are_added_only_when_configured(): void
