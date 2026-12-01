@@ -8,6 +8,7 @@ use App\Models\MediaAsset;
 use App\Models\Page;
 use App\Models\PortfolioSection;
 use App\Models\PortfolioSetting;
+use App\Models\Post;
 use App\Models\Project;
 use App\Models\Skill;
 use App\Models\Testimonial;
@@ -22,7 +23,7 @@ class AdminSearch
 {
     /** The permission each result type needs; null means everyone. */
     private const NEEDS = [
-        'pages' => null, 'projects' => 'content', 'site_pages' => 'content', 'sections' => 'content', 'settings' => 'content',
+        'pages' => null, 'projects' => 'content', 'site_pages' => 'content', 'posts' => 'content', 'sections' => 'content', 'settings' => 'content',
         'skills' => 'content', 'testimonials' => 'messages', 'media' => 'media', 'fonts' => 'design', 'messages' => 'messages', 'help' => null,
     ];
 
@@ -30,6 +31,7 @@ class AdminSearch
         'pages' => 'Dashboard pages',
         'projects' => 'Projects',
         'site_pages' => 'Pages',
+        'posts' => 'Blog posts',
         'sections' => 'Sections',
         'settings' => 'Site settings',
         'skills' => 'Skills',
@@ -49,6 +51,7 @@ class AdminSearch
         ['Analytics', 'admin.analytics', 'traffic visitors pageviews google analytics search console clicks impressions'],
         ['Live site editor', 'admin.site-editor.edit', 'appearance colours colors typography fonts theme preset profile links seo title description canonical open graph sharing image maintenance publish'],
         ['Pages', 'admin.pages.index', 'pages standalone page about services cv new page draft publish schedule trash'],
+        ['Blog', 'admin.posts.index', 'blog posts articles writing news tags rss feed draft publish schedule'],
         ['Projects', 'admin.projects.index', 'portfolio work repository demo case study'],
         ['Sections', 'admin.sections.index', 'experience education services testimonials custom navigation'],
         ['Menus', 'admin.menus.index', 'menu navigation header footer links nav order button'],
@@ -128,6 +131,16 @@ class AdminSearch
                 'title' => $page->title,
                 'detail' => $page->stateLabel().' · /'.$page->slug,
                 'url' => route('admin.pages.edit', $page),
+            ])->all();
+    }
+
+    private function posts(string $query, string $like, int $limit): array
+    {
+        return $this->matching(Post::query(), ['title', 'slug', 'summary', 'body', 'tags'], $like, $limit)
+            ->map(fn (Post $post) => [
+                'title' => $post->title,
+                'detail' => $post->stateLabel().' · /blog/'.$post->slug,
+                'url' => route('admin.posts.edit', $post),
             ])->all();
     }
 

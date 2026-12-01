@@ -6,6 +6,7 @@ use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\PortfolioSection;
 use App\Models\PortfolioSetting;
+use App\Models\Post;
 use App\Models\Project;
 use Illuminate\Support\Collection;
 
@@ -63,7 +64,11 @@ class MenuBuilder
         return match ($item->type) {
             'section' => PortfolioSection::where('key', $item->target)->value('is_visible') ? null : 'Hidden: that section is not visible',
             'project' => Project::where('id', $item->target)->where('is_published', true)->exists() ? null : 'Hidden: that project is not published',
-            'page' => $item->target === 'testimonials' && ! PortfolioSetting::find(1)?->testimonial_submissions_open ? 'Hidden: the testimonial form is closed' : null,
+            'page' => match (true) {
+                $item->target === 'testimonials' && ! PortfolioSetting::find(1)?->testimonial_submissions_open => 'Hidden: the testimonial form is closed',
+                $item->target === 'blog' && ! Post::live()->exists() => 'Hidden: no blog post is published yet',
+                default => null,
+            },
             'custom_page' => Page::live()->whereKey($item->target)->exists() ? null : 'Hidden: that page is not published',
             default => null,
         };
@@ -80,6 +85,7 @@ class MenuBuilder
                 'home' => ['#home', 'Home'],
                 'privacy' => ['/privacy', 'Privacy'],
                 'testimonials' => $testimonialsOpen ? ['/testimonials/new', 'Leave a testimonial'] : [null, null],
+                'blog' => Post::live()->exists() ? ['/blog', 'Blog'] : [null, null],
                 default => [null, null],
             },
             'custom_page' => ($custom = $pages->get((int) $item->target)) ? ['/'.$custom->slug, $custom->title] : [null, null],

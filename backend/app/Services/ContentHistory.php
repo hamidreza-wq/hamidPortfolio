@@ -6,6 +6,7 @@ use App\Models\ContentRevision;
 use App\Models\Page;
 use App\Models\PortfolioSection;
 use App\Models\PortfolioSetting;
+use App\Models\Post;
 use App\Models\Project;
 use App\Models\SkillCategory;
 
@@ -32,6 +33,17 @@ class ContentHistory
             'subject_id' => $page->id,
             'label' => $label,
             'snapshot' => collect(Page::withTrashed()->findOrFail($page->id)->getAttributes())->except(['deleted_at'])->all(),
+            'user_id' => $userId,
+        ]);
+    }
+
+    public function post(Post $post, string $label, ?int $userId): ContentRevision
+    {
+        return ContentRevision::create([
+            'scope' => 'post',
+            'subject_id' => $post->id,
+            'label' => $label,
+            'snapshot' => collect(Post::withTrashed()->findOrFail($post->id)->getAttributes())->except(['deleted_at'])->all(),
             'user_id' => $userId,
         ]);
     }

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.5.0 - 2026-12-01
+
+**Database schema 12 → 13** (adds the `posts` table, additive only), so this
+is not installed with the dashboard's Update button: back up the database,
+deploy the code, then run `php artisan migrate --force`.
+
+- Added a blog. **Blog** in the dashboard (`/admin/blog`, the content
+  permission) writes posts in the same safe Markdown as Pages, with a summary,
+  tags, a featured and sharing image, search title and description, and
+  noindex. Posts can be drafts, published now, back-dated, or scheduled for a
+  future date. Editing a published post keeps its original date. Preview,
+  duplicate, trash/restore and permanent delete work as they do for pages, and
+  every save goes to Content history, which can restore posts.
+- Public pages: `/blog` lists live posts newest first, ten per page, with
+  dates, reading time and tags. `/blog?tag=…` filters by tag. Each post is at
+  `/blog/{slug}` with `BlogPosting` structured data, and `/blog/feed.xml` is
+  an RSS 2.0 feed of the 20 newest posts.
+- Posts join the sitemap, dashboard search, the Self-test crawl and the
+  media "in use" checks. Menus gain a **Blog** site page, shown once a post is
+  live. `blog` is now a reserved page address.
+- Fix: SEO monitoring no longer reports a sitemap mismatch when standalone
+  pages (or posts) are published.
+
 ## 0.4.2 - 2026-11-29
 
 Schema-preserving (12 → 12): install with the dashboard's Update button.

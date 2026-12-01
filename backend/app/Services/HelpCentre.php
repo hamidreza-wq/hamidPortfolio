@@ -20,6 +20,7 @@ class HelpCentre
         'search' => ['Searching the dashboard', 'Find any page, project, image or message with Ctrl K.', 'Start here', ['admin.search']],
         'live-editor' => ['Live site editor', 'Change text, section order, colours, fonts and search details with a live preview.', 'Your site', ['admin.site-editor.edit']],
         'pages' => ['Pages', 'Write standalone pages, schedule them, and add them to a menu.', 'Your site', ['admin.pages.index', 'admin.pages.create', 'admin.pages.edit', 'admin.pages.preview']],
+        'blog' => ['Blog', 'Write posts with tags, schedule them, and share the RSS feed.', 'Your site', ['admin.posts.index', 'admin.posts.create', 'admin.posts.edit', 'admin.posts.preview']],
         'projects' => ['Projects', 'Add, edit, publish and order the work shown on your portfolio.', 'Your site', ['admin.projects.index']],
         'sections' => ['Sections', 'Add experience, education, services, testimonials or custom sections.', 'Your site', ['admin.sections.index']],
         'menus' => ['Menus', 'Choose the links in the header and footer.', 'Your site', ['admin.menus.index']],
