@@ -115,6 +115,9 @@ class PrivacyCentreTest extends TestCase
 
     public function test_public_notice_explains_rights_and_testimonials(): void
     {
-        $this->get('/privacy')->assertOk()->assertSee('Your rights')->assertSee('Testimonials');
+        $this->get('/privacy')->assertOk()->assertSee('Your rights')->assertSee('Testimonials')
+            ->assertSee('Who is responsible')->assertSee('data controller')->assertSee(PortfolioSetting::find(1)->name)
+            ->assertSee('Why your information is used')->assertSee('Who else handles it')
+            ->assertSee('Information Commissioner', false)->assertSee('https://ico.org.uk/make-a-complaint/', false);
     }
 }
