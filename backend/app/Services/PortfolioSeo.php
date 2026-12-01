@@ -30,6 +30,13 @@ class PortfolioSeo
             'url' => $base,
             'jobTitle' => $settings->professional_title,
             'description' => $settings->site_description,
+            // Town, region and country only: enough for local search, never a street address.
+            'address' => ($address = array_filter([
+                'addressLocality' => $settings->location_locality,
+                'addressRegion' => $settings->location_region,
+                'addressCountry' => $settings->location_country,
+            ])) ? ['@type' => 'PostalAddress', ...$address] : null,
+            'homeLocation' => $settings->locationLabel() ? ['@type' => 'Place', 'name' => $settings->locationLabel()] : null,
             'sameAs' => array_values(array_unique(array_filter([$settings->github_url, $settings->linkedin_url, ...SocialLink::visible()->pluck('url')->all()]))),
             // The skills listed on the site, so search engines can connect the person to the topics.
             'knowsAbout' => Skill::query()->where('is_visible', true)
