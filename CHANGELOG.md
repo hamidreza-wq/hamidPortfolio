@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-12-01
 
 **Database schema 12 → 13** (adds the `posts` table, additive only), so this
 is not installed with the dashboard's Update button: back up the database,
