@@ -4,16 +4,27 @@
 @if($seo['indexable'])
 <meta name="googlebot" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 @endif
+@if($verification = config('services.site_verification.google'))
+<meta name="google-site-verification" content="{{ $verification }}">
+@endif
+@if($verification = config('services.site_verification.bing'))
+<meta name="msvalidate.01" content="{{ $verification }}">
+@endif
 @if($seo['author'])
 <meta name="author" content="{{ $seo['author'] }}">
 @endif
 <link rel="canonical" href="{{ $seo['canonical'] }}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{{ $seo['ogType'] ?? 'website' }}">
 <meta property="og:site_name" content="{{ $seo['siteName'] }}">
 <meta property="og:title" content="{{ $seo['ogTitle'] }}">
 <meta property="og:description" content="{{ $seo['ogDescription'] }}">
 <meta property="og:url" content="{{ $seo['canonical'] }}">
 <meta property="og:locale" content="{{ str_replace('-', '_', $seo['language']) }}">
+@foreach($seo['article'] ?? [] as $property => $values)
+@foreach((array) $values as $value)
+<meta property="article:{{ $property }}" content="{{ $value }}">
+@endforeach
+@endforeach
 <meta name="twitter:card" content="{{ $seo['image'] ? 'summary_large_image' : 'summary' }}">
 <meta name="twitter:title" content="{{ $seo['ogTitle'] }}">
 <meta name="twitter:description" content="{{ $seo['ogDescription'] }}">

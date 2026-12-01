@@ -6,6 +6,7 @@ use App\Models\ContentRevision;
 use App\Models\MediaAsset;
 use App\Models\MenuItem;
 use App\Models\PortfolioSection;
+use App\Models\PortfolioSetting;
 use App\Models\Post;
 use App\Models\User;
 use App\Services\AssetUsage;
@@ -193,6 +194,41 @@ class BlogTest extends TestCase
         preg_match('~window\.portfolioPayload = (\{.*?\});~s', $html, $match);
 
         return json_decode($match[1], true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function test_posts_are_articles_with_breadcrumbs_short_titles_related_posts_and_site_links(): void
+    {
+        $this->create(['title' => 'A rather long title about everything that happened in AI last month', 'tags' => 'AI, Models']);
+        $this->create(['title' => 'Short one', 'tags' => 'AI']);
+        $this->create(['title' => 'Unrelated', 'tags' => 'Cooking']);
+
+        $html = $this->get('/blog/a-rather-long-title-about-everything-that-happened-in-ai-last-month')->assertOk()->getContent();
+        $this->assertStringContainsString('<title>A rather long title about everything that happened in AI last month</title>', $html, 'no name suffix past 60 characters');
+        $this->assertStringContainsString('<meta property="og:type" content="article">', $html);
+        $this->assertStringContainsString('<meta property="article:published_time"', $html);
+        $this->assertStringContainsString('<meta property="article:tag" content="Models">', $html);
+        $this->assertStringContainsString('"@type":"BreadcrumbList"', $html);
+        $this->assertMatchesRegularExpression('~More posts.*/blog/short-one.*/blog/unrelated~s', $html, 'posts sharing tags come first');
+        $this->assertStringContainsString('<header class="site-bar">', $html);
+        $this->assertStringContainsString('<title>Short one — '.PortfolioSetting::find(1)->name.'</title>', $this->get('/blog/short-one')->getContent());
+
+        // The posts share a publish second, so the topic order isn't fixed; each topic must be named.
+        preg_match('~<meta name="description" content="([^"]*)">~', html_entity_decode($this->get('/blog')->getContent(), ENT_QUOTES), $description);
+        foreach (['AI', 'Models', 'Cooking'] as $topic) {
+            $this->assertMatchesRegularExpression('~\b'.$topic.'\b~', $description[1], 'the blog description names its topics');
+        }
+        $this->assertStringContainsString(' on ', $description[1]);
+    }
+
+    public function test_site_verification_tags_are_added_only_when_configured(): void
+    {
+        $this->assertStringNotContainsString('google-site-verification', $this->get('/')->getContent());
+        config(['services.site_verification.google' => 'abc123', 'services.site_verification.bing' => 'def456']);
+        $this->create();
+        foreach (['/', '/blog', '/blog/hello-world'] as $path) {
+            $this->get($path)->assertSee('<meta name="google-site-verification" content="abc123">', false)
+                ->assertSee('<meta name="msvalidate.01" content="def456">', false);
+        }
     }
 
     public function test_admin_list_search_and_access(): void

@@ -18,8 +18,8 @@
 </head>
 <body class="project-detail-page">
   @if($preview)<div class="page-preview-banner" role="status">Preview: {{ $page->stateLabel() }}. Visitors {{ $page->isLive() ? 'see this page' : 'cannot see this page yet' }}.</div>@endif
+  @include('portfolio.partials.site-header')
   <main class="section project-detail">
-    <a class="button button-quiet" href="{{ route('portfolio.home') }}">← {{ $settings->name ?: 'Home' }}</a>
     <h1>{{ $page->title }}</h1>
     @if($page->summary)<p class="dialog-description">{{ $page->summary }}</p>@endif
     @if($image)<img class="project-featured-image" src="{{ $image['url'] }}" alt="{{ $image['alt'] }}">@endif

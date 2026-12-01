@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\PortfolioSetting;
 use App\Models\Project;
+use App\Models\Skill;
 use App\Models\SocialLink;
 
 class PortfolioSeo
@@ -28,8 +29,14 @@ class PortfolioSeo
             'name' => $settings->name,
             'url' => $base,
             'jobTitle' => $settings->professional_title,
-            'sameAs' => array_values(array_unique(array_filter([$settings->github_url, ...SocialLink::visible()->pluck('url')->all()]))),
+            'description' => $settings->site_description,
+            'sameAs' => array_values(array_unique(array_filter([$settings->github_url, $settings->linkedin_url, ...SocialLink::visible()->pluck('url')->all()]))),
+            // The skills listed on the site, so search engines can connect the person to the topics.
+            'knowsAbout' => Skill::query()->where('is_visible', true)
+                ->whereHas('category', fn ($query) => $query->where('is_visible', true))
+                ->orderBy('sort_order')->limit(30)->pluck('name')->unique()->values()->all(),
         ];
+        $person = array_filter($person, fn ($value) => $value !== null && $value !== '' && $value !== []);
         $website = [
             '@type' => 'WebSite',
             '@id' => $base.'#website',

@@ -11,8 +11,8 @@
   </style>
 </head>
 <body class="project-detail-page">
+  @include('portfolio.partials.site-header', ['current' => 'blog'])
   <main class="section project-detail">
-    <a class="button button-quiet" href="{{ route('portfolio.home') }}">← {{ $settings->name ?: 'Home' }}</a>
     <h1>{{ $tag ? 'Posts tagged “'.$tag.'”' : 'Blog' }}</h1>
     <p class="dialog-description">
       @if($tag)<a href="{{ route('portfolio.blog.index') }}">All posts</a> · @endif<a href="{{ $feedUrl }}">Follow with RSS</a>

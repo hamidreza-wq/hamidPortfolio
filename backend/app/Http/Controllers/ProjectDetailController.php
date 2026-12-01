@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
+use App\Models\PortfolioSection;
 use App\Models\PortfolioSetting;
 use App\Models\Post;
 use App\Models\Project;
 use App\Services\FontLibrary;
 use App\Services\MediaLibrary;
 use App\Services\PortfolioSeo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class ProjectDetailController extends Controller
@@ -36,6 +38,9 @@ class ProjectDetailController extends Controller
             'fontCss' => app(FontLibrary::class)->css(),
             'image' => app(MediaLibrary::class)->publicPayload($project->media_asset_id),
             'gallery' => collect($project->gallery_media_ids ?? [])->map(fn ($id) => app(MediaLibrary::class)->publicPayload($id))->filter(),
+            // The next projects in portfolio order, so each project page links on to others.
+            'others' => Project::query()->where('is_published', true)->whereKeyNot($project->id)
+                ->orderByRaw('sort_order <= ?', [$project->sort_order])->orderBy('sort_order')->limit(3)->get(),
             'analyticsMeasurementId' => config('services.google_analytics.measurement_id'),
         ])->header('X-Robots-Tag', $seo['robots'])->header('Cache-Control', 'private, no-store');
     }
@@ -55,6 +60,13 @@ class ProjectDetailController extends Controller
             'posts' => $settings->indexing_enabled && ! $settings->maintenance_mode
                 ? Post::live()->where('noindex', false)->latest('published_at')->get() : collect(),
             'baseUrl' => app(PortfolioSeo::class)->baseUrl($settings),
+            // The home page shows sections, projects and the latest posts, so it changes whenever any of them do.
+            'homeModified' => collect([
+                $settings->updated_at,
+                PortfolioSection::query()->max('updated_at'),
+                $projects->max('updated_at'),
+                Post::live()->max('updated_at'),
+            ])->filter()->map(fn ($date) => Carbon::parse($date))->max(),
         ])->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 

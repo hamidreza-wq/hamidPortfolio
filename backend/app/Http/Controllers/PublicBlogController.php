@@ -42,7 +42,10 @@ class PublicBlogController extends Controller
         $seo = app(PortfolioSeo::class)->metadata($settings);
         $canonical = $base.'/blog'.($tag ? '?tag='.$tagSlug : '').($page > 1 ? ($tag ? '&' : '?').'page='.$page : '');
         $title = ($tag ? $tag.' — ' : '').'Blog — '.$settings->name;
-        $description = $tag ? "Posts about {$tag} by {$settings->name}." : 'Articles and notes by '.$settings->name.'.';
+        $topics = collect($posts->getCollection())->flatMap(fn (Post $post) => $post->tagList())->unique()->take(4)->values();
+        $description = $tag
+            ? "Posts about {$tag} by {$settings->name}, {$settings->professional_title}."
+            : 'Articles by '.$settings->name.', '.$settings->professional_title.($topics->isNotEmpty() ? ', on '.$this->listing($topics->all()) : '').'.';
         $seo = array_merge($seo, [
             'title' => $title, 'ogTitle' => $title, 'description' => $description, 'ogDescription' => $description, 'canonical' => $canonical,
             'structured' => [
@@ -82,28 +85,52 @@ class PublicBlogController extends Controller
         $media = app(MediaLibrary::class)->publicPayload($post->media_asset_id);
         $canonical = $base.'/blog/'.$post->slug;
         $indexable = $seo['indexable'] && ! $post->noindex;
-        $title = $post->seo_title ?: $post->title.' — '.$settings->name;
+        // Search results show about 60 characters, so the name is only added when it fits.
+        $suffixed = $post->title.' — '.$settings->name;
+        $title = $post->seo_title ?: (mb_strlen($suffixed) <= 60 ? $suffixed : $post->title);
         $description = $post->seo_description ?: ($post->summary ?: $settings->site_description);
         $seo = array_merge($seo, [
             'title' => $title, 'ogTitle' => $title, 'description' => $description, 'ogDescription' => $description,
-            'canonical' => $canonical, 'indexable' => $indexable,
+            'canonical' => $canonical, 'indexable' => $indexable, 'ogType' => 'article',
+            'article' => array_filter([
+                'published_time' => $post->published_at?->toAtomString(),
+                'modified_time' => $post->updated_at?->toAtomString(),
+                'author' => $base.'/',
+                'tag' => $post->tagList(),
+            ]),
             'robots' => ($indexable ? 'index' : 'noindex').', '.($settings->robots_follow && ! $preview ? 'follow' : 'nofollow'),
             'image' => $media['url'] ?? $seo['image'], 'imageAlt' => $media['alt'] ?? $seo['imageAlt'],
             'imageWidth' => $media['width'] ?? $seo['imageWidth'], 'imageHeight' => $media['height'] ?? $seo['imageHeight'],
-            'structured' => array_filter([
-                '@context' => 'https://schema.org', '@type' => 'BlogPosting', '@id' => $canonical, 'url' => $canonical,
-                'mainEntityOfPage' => $canonical, 'headline' => $post->title, 'description' => $description,
-                'datePublished' => $post->published_at?->toAtomString(), 'dateModified' => $post->updated_at?->toAtomString(),
-                'inLanguage' => $settings->language, 'keywords' => $post->tagList() ? implode(', ', $post->tagList()) : null,
-                'image' => $media['url'] ?? null,
-                'author' => ['@type' => 'Person', 'name' => $settings->name, 'url' => $base.'/'],
-                'isPartOf' => ['@type' => 'Blog', '@id' => $base.'/blog', 'url' => $base.'/blog'],
-            ]),
+            'structured' => [
+                '@context' => 'https://schema.org',
+                '@graph' => [
+                    array_filter([
+                        '@type' => 'BlogPosting', '@id' => $canonical.'#post', 'url' => $canonical,
+                        'mainEntityOfPage' => $canonical, 'headline' => $post->title, 'description' => $description,
+                        'datePublished' => $post->published_at?->toAtomString(), 'dateModified' => $post->updated_at?->toAtomString(),
+                        'inLanguage' => $settings->language, 'keywords' => $post->tagList() ? implode(', ', $post->tagList()) : null,
+                        'wordCount' => str_word_count(strip_tags($post->body)),
+                        'image' => $media['url'] ?? $seo['image'],
+                        'author' => ['@type' => 'Person', '@id' => $base.'/#person', 'name' => $settings->name, 'url' => $base.'/'],
+                        'publisher' => ['@id' => $base.'/#person'],
+                        'isPartOf' => ['@type' => 'Blog', '@id' => $base.'/blog', 'url' => $base.'/blog'],
+                    ]),
+                    [
+                        '@type' => 'BreadcrumbList',
+                        'itemListElement' => [
+                            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $base.'/'],
+                            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Blog', 'item' => $base.'/blog'],
+                            ['@type' => 'ListItem', 'position' => 3, 'name' => $post->title, 'item' => $canonical],
+                        ],
+                    ],
+                ],
+            ],
         ]);
 
         return response()->view('portfolio.post', [
             'post' => $post, 'settings' => $settings, 'seo' => $seo, 'preview' => $preview,
             'html' => $content->render($post->body),
+            'related' => $this->related($post),
             'image' => $media,
             'feedUrl' => $base.'/blog/feed.xml',
             'fontCss' => app(FontLibrary::class)->css(),
@@ -123,6 +150,22 @@ class PublicBlogController extends Controller
             'posts' => $posts, 'settings' => $settings, 'content' => $content,
             'baseUrl' => app(PortfolioSeo::class)->baseUrl($settings),
         ])->header('Content-Type', 'application/rss+xml; charset=UTF-8');
+    }
+
+    /** Up to three other live posts, those sharing the most tags first, then the newest. */
+    private function related(Post $post)
+    {
+        $tags = collect($post->tagList())->map(fn ($tag) => Post::tagSlug($tag));
+
+        return Post::live()->whereKeyNot($post->id)->latest('published_at')->limit(30)->get()
+            ->sortByDesc(fn (Post $other) => collect($other->tagList())->map(fn ($tag) => Post::tagSlug($tag))->intersect($tags)->count())
+            ->take(3)->values();
+    }
+
+    /** "a, b and c" */
+    private function listing(array $items): string
+    {
+        return count($items) > 1 ? implode(', ', array_slice($items, 0, -1)).' and '.end($items) : (string) ($items[0] ?? '');
     }
 
     private function maintenance()
