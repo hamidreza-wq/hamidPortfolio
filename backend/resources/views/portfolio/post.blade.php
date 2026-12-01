@@ -12,8 +12,9 @@
 </head>
 <body class="project-detail-page">
   @if($preview)<div class="page-preview-banner" role="status">Preview: {{ $post->stateLabel() }}. Visitors {{ $post->isLive() ? 'see this post' : 'cannot see this post yet' }}.</div>@endif
+  @include('portfolio.partials.site-header', ['current' => 'blog'])
   <main class="section project-detail">
-    <nav class="blog-crumbs" aria-label="Breadcrumb"><a class="button button-quiet" href="{{ route('portfolio.home') }}">← {{ $settings->name ?: 'Home' }}</a> <a class="button button-quiet" href="{{ route('portfolio.blog.index') }}">All posts</a></nav>
+    <nav class="blog-crumbs" aria-label="Breadcrumb"><a class="button button-quiet" href="{{ route('portfolio.blog.index') }}">← All posts</a></nav>
     <article>
       <h1>{{ $post->title }}</h1>
       <p class="blog-meta">
@@ -24,6 +25,12 @@
       @if($image)<img class="project-featured-image" src="{{ $image['url'] }}" alt="{{ $image['alt'] }}">@endif
       <div class="custom-page-body">{!! $html !!}</div>
     </article>
+    @if($related->isNotEmpty())
+      <section class="blog-footer" aria-labelledby="related-heading">
+        <h2 id="related-heading">More posts</h2>
+        <ul class="related-links">@foreach($related as $other)<li><a href="{{ route('portfolio.blog.show', $other->slug) }}">{{ $other->title }}</a></li>@endforeach</ul>
+      </section>
+    @endif
     <p class="blog-footer"><a href="{{ route('portfolio.blog.index') }}">← More posts</a> · <a href="{{ $feedUrl }}">RSS feed</a></p>
   </main>
   @include('portfolio.analytics-consent', ['measurementId' => config('services.google_analytics.measurement_id')])

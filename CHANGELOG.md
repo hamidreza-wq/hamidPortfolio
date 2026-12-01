@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.5.2 - 2026-12-01
+
+Schema-preserving (13 → 13). An SEO pass.
+
+- `www.` now redirects (301) to the bare domain, and `/index.php` to `/`, so
+  each page has one address.
+- Blog posts are marked up as articles: `og:type=article` with published and
+  modified times and tags, `BlogPosting` linked to the site's `Person`, a
+  `BreadcrumbList`, and a word count. The " — name" suffix is dropped from
+  titles that would run past 60 characters.
+- Every standalone page (blog, posts, projects, pages, privacy) has a shared
+  header linking to Work, Blog and Contact. Posts list up to three related
+  posts (shared tags first). Project pages link to three more projects.
+- The blog index description names the author and the topics. The privacy
+  page has a description and canonical link.
+- The `Person` schema adds a description, LinkedIn, and the skills shown on
+  the site (`knowsAbout`). The sitemap's home page date follows the newest
+  change to settings, sections, projects or posts.
+- Project images declare their size. Optional `GOOGLE_SITE_VERIFICATION` and
+  `BING_SITE_VERIFICATION` environment values add the search engines'
+  ownership meta tags to every public page.
+
 ## 0.5.1 - 2026-12-01
 
 Schema-preserving (13 → 13).

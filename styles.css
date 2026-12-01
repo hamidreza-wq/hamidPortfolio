@@ -521,6 +521,15 @@ button { color: inherit; }
 .content-item h3 a { color: inherit; text-decoration: none; }
 .content-item h3 a:hover, .content-item h3 a:focus-visible { color: var(--accent); text-decoration: underline; }
 .section-more { margin-top: 24px; }
+/* Shared header on standalone pages (blog, posts, projects, pages, privacy). */
+.site-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; width: min(var(--content-width,1180px),calc(100% - 48px)); margin: 0 auto; padding: 22px 0 0; }
+.site-bar-brand { color: var(--ink); font-family: var(--heading,var(--sans)); font-weight: 700; text-decoration: none; }
+.site-bar-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.site-bar-links a { color: var(--muted,var(--text-body)); text-decoration: none; }
+.site-bar-brand:hover, .site-bar-brand:focus-visible, .site-bar-links a:hover, .site-bar-links a:focus-visible, .site-bar-links a[aria-current="page"] { color: var(--accent); }
+.related-links { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.related-links a { color: var(--accent); }
+@media (max-width: 640px) { .site-bar { width: calc(100% - 36px); } }
 a.project-open { color: inherit; text-decoration: none; }
 .project-card-actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 21px 22px; }
 .project-card-actions .button { min-height: 40px; font-size: 12px; }

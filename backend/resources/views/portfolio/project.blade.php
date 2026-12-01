@@ -8,12 +8,13 @@
   <style>{!! $fontCss !!}</style>
 </head>
 <body class="project-detail-page">
+  @include('portfolio.partials.site-header', ['current' => 'work'])
   <main class="section project-detail">
     <a class="button button-quiet" href="{{ route('portfolio.home') }}#work">← All projects</a>
     <p class="eyebrow">{{ $project->category_label }} · {{ $project->status }}{{ $project->is_featured ? ' · Featured' : '' }}</p>
     <h1>{{ $project->name }}</h1>
     <p class="dialog-description">{{ $project->description }}</p>
-    @if($image)<img class="project-featured-image" src="{{ $image['url'] }}" alt="{{ $image['alt'] }}">@endif
+    @if($image)<img class="project-featured-image" src="{{ $image['url'] }}" alt="{{ $image['alt'] }}" @if(!empty($image['width']) && !empty($image['height'])) width="{{ $image['width'] }}" height="{{ $image['height'] }}" @endif style="height:auto">@endif
     <div class="project-long-description">{{ $project->details }}</div>
     @if($project->rights_confirmed_at && $project->author_name)<p>Author: {{ $project->author_name }}</p>@endif
     @if($project->maintainer_name)<p>Maintainer: {{ $project->maintainer_name }}</p>@endif
@@ -33,6 +34,12 @@
       @endif
       @if($project->live_url && $project->live_url_verified)<a class="button button-quiet" href="{{ $project->live_url }}" target="_blank" rel="noopener noreferrer">Live demo ↗</a>@endif
     </div>
+    @if($others->isNotEmpty())
+      <section aria-labelledby="more-projects-heading">
+        <h2 id="more-projects-heading">More projects</h2>
+        <ul class="related-links">@foreach($others as $other)<li><a href="{{ route('portfolio.projects.show', $other->slug) }}">{{ $other->name }}</a> — {{ $other->description }}</li>@endforeach</ul>
+      </section>
+    @endif
   </main>
   @include('portfolio.analytics-consent', ['measurementId' => $analyticsMeasurementId])
 </body>

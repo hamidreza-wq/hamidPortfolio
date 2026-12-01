@@ -46,6 +46,12 @@ return [
         'api_key' => env('GOOGLE_FONTS_API_KEY'),
     ],
 
+    // Search engine ownership checks: the content value of each engine's verification meta tag.
+    'site_verification' => [
+        'google' => env('GOOGLE_SITE_VERIFICATION'),
+        'bing' => env('BING_SITE_VERIFICATION'),
+    ],
+
     'google_analytics' => [
         'measurement_id' => env('GOOGLE_ANALYTICS_MEASUREMENT_ID', 'G-LCT08K6TVX'),
     ],
