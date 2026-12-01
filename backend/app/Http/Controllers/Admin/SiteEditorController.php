@@ -44,6 +44,9 @@ class SiteEditorController extends Controller
             'settings.og_title' => ['nullable', 'string', 'max:255'],
             'settings.og_description' => ['nullable', 'string', 'max:320'],
             'settings.language' => ['sometimes', 'required', 'regex:/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/', 'max:35'],
+            'settings.location_locality' => ['nullable', 'string', 'max:120'],
+            'settings.location_region' => ['nullable', 'string', 'max:120'],
+            'settings.location_country' => ['nullable', 'regex:/^[A-Za-z]{2}$/'],
             'settings.indexing_enabled' => ['sometimes', 'required', 'boolean'],
             'settings.robots_follow' => ['sometimes', 'required', 'boolean'],
             'settings.maintenance_mode' => ['required', 'boolean'],
@@ -80,6 +83,9 @@ class SiteEditorController extends Controller
             'skill_categories.*.is_visible' => ['required', 'boolean'],
             'skill_categories.*.sort_order' => ['required', 'integer', 'between:0,100'],
         ]);
+        if (! empty($validated['settings']['location_country'])) {
+            $validated['settings']['location_country'] = strtoupper($validated['settings']['location_country']);
+        }
         app(FontLibrary::class)->validateSelection($validated['settings']['font_body'], 'settings.font_body');
         app(FontLibrary::class)->validateSelection($validated['settings']['font_heading'], 'settings.font_heading');
 

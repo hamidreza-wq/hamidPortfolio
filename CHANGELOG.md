@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0 - 2026-12-01
+
+**Database schema 13 → 14** (three nullable columns on `portfolio_settings`,
+additive only), so this is not installed with the dashboard's Update button:
+back up the database, deploy the code, then run `php artisan migrate --force`.
+
+- Local search: the live editor's **Search & sharing** card gains a town or
+  city, region and country code. When set, the home page's `Person` schema
+  gets a `PostalAddress` (town, region and country only, never a street) and
+  a `homeLocation`. Country codes are stored in capitals.
+
 ## 0.5.2 - 2026-12-01
 
 Schema-preserving (13 → 13). An SEO pass.

@@ -389,6 +389,25 @@ class ContentSeoTest extends TestCase
         $this->assertDatabaseCount('content_revisions', 2);
     }
 
+    public function test_location_is_edited_in_the_site_editor_and_added_to_the_person_schema(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->assertStringNotContainsString('PostalAddress', $this->get('/')->getContent(), 'no location until one is set');
+
+        $values = $this->siteFields();
+        $values['settings'] = ['location_locality' => 'Glasgow', 'location_region' => 'Scotland', 'location_country' => 'gb'] + $values['settings'];
+        $this->actingAs($admin)->put('/admin/site-editor', $values)->assertSessionHasNoErrors();
+        $this->assertSame('GB', PortfolioSetting::find(1)->location_country, 'country codes are stored in capitals');
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('"address":{"@type":"PostalAddress","addressLocality":"Glasgow","addressRegion":"Scotland","addressCountry":"GB"}', $html);
+        $this->assertStringContainsString('"homeLocation":{"@type":"Place","name":"Glasgow, Scotland"}', $html);
+        $this->assertStringNotContainsString('streetAddress', $html);
+
+        $values['settings']['location_country'] = 'Scotland';
+        $this->actingAs($admin)->put('/admin/site-editor', $values)->assertSessionHasErrors('settings.location_country');
+    }
+
     public function test_failed_revision_restore_rolls_back_and_requires_confirmation(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);

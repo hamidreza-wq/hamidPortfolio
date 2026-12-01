@@ -17,7 +17,16 @@ class PortfolioSetting extends Model
         'particles_enabled', 'maintenance_mode', 'footer_text',
         'language', 'indexing_enabled', 'robots_follow', 'og_title',
         'og_description', 'og_image_media_id',
+        'location_locality', 'location_region', 'location_country',
     ];
+
+    /** "Glasgow, Scotland", or null when no location is set. */
+    public function locationLabel(): ?string
+    {
+        $parts = array_filter([$this->location_locality, $this->location_region]);
+
+        return $parts ? implode(', ', $parts) : null;
+    }
 
     protected function casts(): array
     {
