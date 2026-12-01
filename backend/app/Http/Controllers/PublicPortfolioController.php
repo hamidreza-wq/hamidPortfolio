@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PortfolioSection;
 use App\Models\PortfolioSetting;
+use App\Models\Post;
 use App\Models\Project;
 use App\Models\SkillCategory;
 use App\Models\SocialLink;
@@ -186,14 +187,20 @@ class PublicPortfolioController extends Controller
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->get()
+                // A Blog section with nothing published yet stays off the public page.
+                ->reject(fn (PortfolioSection $section) => ! $isPreview && $section->type === 'blog' && ! Post::live()->exists())
+                ->values()
                 ->map(fn (PortfolioSection $section) => [
                     'key' => $section->key,
                     'type' => $section->type,
                     'label' => $section->label,
                     'show_in_navigation' => $section->show_in_navigation,
-                    'items' => $section->type === 'testimonials'
-                        ? [...Testimonial::published()->limit(20)->get()->map->toSectionItem()->all(), ...($section->items ?? [])]
-                        : ($section->items ?? []),
+                    'items' => match ($section->type) {
+                        'testimonials' => [...Testimonial::published()->limit(20)->get()->map->toSectionItem()->all(), ...($section->items ?? [])],
+                        'blog' => $this->latestPosts(),
+                        default => $section->items ?? [],
+                    },
+                    'link' => $section->type === 'blog' ? ['label' => 'All posts', 'url' => '/blog'] : null,
                     'image' => app(MediaLibrary::class)->publicPayload($section->image_media_id),
                     'background' => app(MediaLibrary::class)->publicPayload($section->background_media_id),
                     'background_effect' => $section->background_effect,
@@ -216,5 +223,17 @@ class PublicPortfolioController extends Controller
                     'items' => $category->skills->pluck('name')->all(),
                 ])->all(),
         ];
+    }
+
+    /** The newest live posts as section items: a title linking to the post, its date and reading time, and its summary. */
+    private function latestPosts(): array
+    {
+        return Post::live()->latest('published_at')->limit(PortfolioSection::BLOG_POSTS)->get()
+            ->map(fn (Post $post) => [
+                'title' => $post->title,
+                'subtitle' => $post->published_at->format('j F Y').' · '.$post->readingMinutes().' min read',
+                'body' => $post->summary ?? '',
+                'url' => '/blog/'.$post->slug,
+            ])->all();
     }
 }

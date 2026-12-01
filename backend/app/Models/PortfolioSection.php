@@ -8,7 +8,10 @@ class PortfolioSection extends Model
 {
     public const BUILT_IN_KEYS = ['home', 'about', 'work', 'craft', 'journey', 'contact'];
 
-    public const CUSTOM_TYPES = ['experience', 'education', 'services', 'testimonials', 'custom'];
+    public const CUSTOM_TYPES = ['experience', 'education', 'services', 'testimonials', 'blog', 'custom'];
+
+    /** How many of the newest live posts a Blog section shows. */
+    public const BLOG_POSTS = 3;
 
     protected $fillable = [
         'key', 'label', 'title', 'subtitle', 'body', 'is_visible',

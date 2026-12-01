@@ -1,6 +1,6 @@
 ## What it does
 
-Besides the built-in sections (home, about, work, craft, approach and contact), you can add your own: **Experience**, **Education**, **Services**, **Testimonials** or **Custom** plain-text sections.
+Besides the built-in sections (home, about, work, craft, approach and contact), you can add your own: **Experience**, **Education**, **Services**, **Testimonials**, **Blog** or **Custom** plain-text sections.
 
 ## Adding a section
 
@@ -12,6 +12,10 @@ Besides the built-in sections (home, about, work, craft, approach and contact), 
 ## Testimonials sections
 
 A section of type **Testimonials** fills itself with every approved testimonial from the [Testimonials](/admin/testimonials) page, featured ones first, followed by any items you typed in the section itself.
+
+## Blog sections
+
+A section of type **Blog** shows your three newest published [blog posts](/admin/blog), each with its title, date, reading time and summary, plus an **All posts** link to `/blog`. Items typed into the section are ignored. The section stays off the public page until at least one post is published.
 
 ## Good to know
 

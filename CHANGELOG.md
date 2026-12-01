@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.1 - 2026-12-01
+
+Schema-preserving (13 → 13).
+
+- Added a **Blog** section type on the Sections page. It shows the three
+  newest published posts on the home page, each with its title linking to the
+  post, date, reading time and summary, plus an **All posts** link to
+  `/blog`. Typed items are ignored. The section stays off the public page
+  until a post is live, and it renders the same with or without JavaScript.
+
 ## 0.5.0 - 2026-12-01
 
 **Database schema 12 → 13** (adds the `posts` table, additive only), so this
