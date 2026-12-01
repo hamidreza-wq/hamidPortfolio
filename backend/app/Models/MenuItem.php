@@ -11,7 +11,7 @@ class MenuItem extends Model
     public const TYPES = ['section' => 'A section of the home page', 'project' => 'A project page', 'custom_page' => 'One of your pages', 'page' => 'A site page', 'url' => 'Another website or email address'];
 
     /** Site pages that can be linked, with their default labels. */
-    public const PAGES = ['home' => 'Home (top of the page)', 'privacy' => 'Privacy notice', 'testimonials' => 'Testimonial form'];
+    public const PAGES = ['home' => 'Home (top of the page)', 'privacy' => 'Privacy notice', 'testimonials' => 'Testimonial form', 'blog' => 'Blog'];
 
     protected $fillable = ['menu', 'type', 'target', 'label', 'open_in_new_tab', 'is_button', 'is_enabled', 'sort_order'];
 

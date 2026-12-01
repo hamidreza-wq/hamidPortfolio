@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PlatformController;
+use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PrivacyController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\SearchController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Admin\ThemePresetController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ProjectDetailController;
+use App\Http\Controllers\PublicBlogController;
 use App\Http\Controllers\PublicContactController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicPortfolioController;
@@ -35,6 +37,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicPortfolioController::class, 'index'])->middleware('record.pageview')->name('portfolio.home');
 Route::get('/projects/{slug}', [ProjectDetailController::class, 'show'])->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->middleware('record.pageview')->name('portfolio.projects.show');
+Route::get('/blog', [PublicBlogController::class, 'index'])->middleware('record.pageview')->name('portfolio.blog.index');
+Route::get('/blog/feed.xml', [PublicBlogController::class, 'feed'])->name('portfolio.blog.feed');
+Route::get('/blog/{postSlug}', [PublicBlogController::class, 'show'])->where('postSlug', '[a-z0-9]+(?:-[a-z0-9]+)*')->middleware('record.pageview')->name('portfolio.blog.show');
 Route::get('/sitemap.xml', [ProjectDetailController::class, 'sitemap'])->name('portfolio.sitemap');
 Route::get('/robots.txt', [ProjectDetailController::class, 'robots'])->name('portfolio.robots');
 Route::view('/privacy', 'portfolio.privacy')->name('portfolio.privacy');
@@ -163,6 +168,16 @@ Route::middleware(['auth', 'auth.session', 'admin', 'admin.permission'])->prefix
     Route::delete('/pages/{page}', [PageController::class, 'destroy'])->name('pages.destroy');
     Route::post('/pages/{page}/restore', [PageController::class, 'restore'])->whereNumber('page')->name('pages.restore');
     Route::delete('/pages/{page}/permanently', [PageController::class, 'forceDestroy'])->whereNumber('page')->name('pages.force-destroy');
+    Route::get('/blog', [PostController::class, 'index'])->name('posts.index');
+    Route::get('/blog/create', [PostController::class, 'create'])->name('posts.create');
+    Route::post('/blog', [PostController::class, 'store'])->name('posts.store');
+    Route::get('/blog/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
+    Route::get('/blog/{post}/preview', [PostController::class, 'preview'])->name('posts.preview');
+    Route::put('/blog/{post}', [PostController::class, 'update'])->name('posts.update');
+    Route::post('/blog/{post}/duplicate', [PostController::class, 'duplicate'])->name('posts.duplicate');
+    Route::delete('/blog/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
+    Route::post('/blog/{post}/restore', [PostController::class, 'restore'])->whereNumber('post')->name('posts.restore');
+    Route::delete('/blog/{post}/permanently', [PostController::class, 'forceDestroy'])->whereNumber('post')->name('posts.force-destroy');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::post('/users', [UserController::class, 'store'])->middleware('throttle:10,1')->name('users.store');
     Route::put('/users/{user}/role', [UserController::class, 'updateRole'])->middleware('throttle:10,1')->name('users.role');
@@ -176,6 +191,6 @@ Route::middleware(['auth', 'auth.session', 'admin', 'admin.permission'])->prefix
 // Standalone pages live at the top level. Registered last, and the pattern
 // excludes every reserved address, so a page can never hide an existing route.
 Route::get('/{pageSlug}', [PublicPageController::class, 'show'])
-    ->where('pageSlug', '(?!(?:admin|api|app|contact|favicon|fonts|home|index|login|logout|media|pages|preview|privacy|projects|robots|sitemap|storage|styles|testimonials|up|portfolio-data|build|vendor|assets|public)$)[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->where('pageSlug', '(?!(?:admin|api|app|blog|contact|favicon|fonts|home|index|login|logout|media|pages|preview|privacy|projects|robots|sitemap|storage|styles|testimonials|up|portfolio-data|build|vendor|assets|public)$)[a-z0-9]+(?:-[a-z0-9]+)*')
     ->middleware('record.pageview')
     ->name('portfolio.pages.show');

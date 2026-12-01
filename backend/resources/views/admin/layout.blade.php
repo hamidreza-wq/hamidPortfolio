@@ -118,6 +118,9 @@
     @if($canOpen('admin.pages.index'))
     <a class="nav-link {{ request()->routeIs('admin.pages.*') ? 'active' : '' }}" href="{{ route('admin.pages.index') }}"><span class="nav-icon">▭</span>Pages</a>
     @endif
+    @if($canOpen('admin.posts.index'))
+    <a class="nav-link {{ request()->routeIs('admin.posts.*') ? 'active' : '' }}" href="{{ route('admin.posts.index') }}"><span class="nav-icon">✎</span>Blog</a>
+    @endif
     @if($canOpen('admin.projects.index'))
     <a class="nav-link {{ request()->routeIs('admin.projects.*') ? 'active' : '' }}" href="{{ route('admin.projects.index') }}"><span class="nav-icon">▧</span>Projects</a>
     @endif

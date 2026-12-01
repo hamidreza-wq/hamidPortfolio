@@ -16,7 +16,7 @@ class Page extends Model
      * Pages live at the top level: /{slug}.
      */
     public const RESERVED_SLUGS = [
-        'admin', 'api', 'app', 'contact', 'favicon', 'fonts', 'home', 'index', 'login', 'logout', 'media',
+        'admin', 'api', 'app', 'blog', 'contact', 'favicon', 'fonts', 'home', 'index', 'login', 'logout', 'media',
         'pages', 'preview', 'privacy', 'projects', 'robots', 'sitemap', 'storage', 'styles', 'testimonials', 'up',
         'portfolio-data', 'build', 'vendor', 'assets', 'public',
     ];

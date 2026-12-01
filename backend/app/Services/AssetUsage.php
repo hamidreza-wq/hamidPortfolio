@@ -35,7 +35,7 @@ class AssetUsage
     private function find(callable $matches): array
     {
         $usage = [];
-        foreach (['portfolio_settings', 'projects', 'portfolio_sections', 'theme_presets', 'content_revisions', 'pages'] as $table) {
+        foreach (['portfolio_settings', 'projects', 'portfolio_sections', 'theme_presets', 'content_revisions', 'pages', 'posts'] as $table) {
             if (! Schema::hasTable($table)) {
                 continue;
             }

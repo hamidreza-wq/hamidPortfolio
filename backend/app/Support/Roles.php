@@ -45,7 +45,7 @@ final class Roles
     /** route-name pattern => permission */
     public const ROUTES = [
         'admin.site-editor.*' => 'content', 'admin.projects.*' => 'content', 'admin.sections.*' => 'content',
-        'admin.pages.*' => 'content', 'admin.menus.*' => 'content', 'admin.revisions.*' => 'content', 'admin.social.*' => 'content',
+        'admin.pages.*' => 'content', 'admin.posts.*' => 'content', 'admin.menus.*' => 'content', 'admin.revisions.*' => 'content', 'admin.social.*' => 'content',
         'admin.themes.*' => 'design', 'admin.fonts.*' => 'design',
         'admin.media.*' => 'media',
         'admin.inbox.*' => 'messages', 'admin.testimonials.*' => 'messages',

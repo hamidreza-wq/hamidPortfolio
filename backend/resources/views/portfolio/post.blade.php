@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="{{ $seo['language'] }}"{!! app(\App\Services\PortfolioRenderer::class)->themeAttributes($settings) !!}>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  @include('portfolio.seo')
+  <link rel="alternate" type="application/rss+xml" title="Blog — {{ $settings->name }}" href="{{ $feedUrl }}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <style>{!! $fontCss !!}
+    @include('portfolio.partials.blog-styles')
+  </style>
+</head>
+<body class="project-detail-page">
+  @if($preview)<div class="page-preview-banner" role="status">Preview: {{ $post->stateLabel() }}. Visitors {{ $post->isLive() ? 'see this post' : 'cannot see this post yet' }}.</div>@endif
+  <main class="section project-detail">
+    <nav class="blog-crumbs" aria-label="Breadcrumb"><a class="button button-quiet" href="{{ route('portfolio.home') }}">← {{ $settings->name ?: 'Home' }}</a> <a class="button button-quiet" href="{{ route('portfolio.blog.index') }}">All posts</a></nav>
+    <article>
+      <h1>{{ $post->title }}</h1>
+      <p class="blog-meta">
+        @if($post->published_at)<time datetime="{{ $post->published_at->toAtomString() }}">{{ $post->published_at->format('j F Y') }}</time> · @endif{{ $post->readingMinutes() }} min read
+      </p>
+      @if($post->tagList())<ul class="blog-tags" aria-label="Tags">@foreach($post->tagList() as $tag)<li><a href="{{ route('portfolio.blog.index', ['tag' => \App\Models\Post::tagSlug($tag)]) }}">{{ $tag }}</a></li>@endforeach</ul>@endif
+      @if($post->summary)<p class="dialog-description">{{ $post->summary }}</p>@endif
+      @if($image)<img class="project-featured-image" src="{{ $image['url'] }}" alt="{{ $image['alt'] }}">@endif
+      <div class="custom-page-body">{!! $html !!}</div>
+    </article>
+    <p class="blog-footer"><a href="{{ route('portfolio.blog.index') }}">← More posts</a> · <a href="{{ $feedUrl }}">RSS feed</a></p>
+  </main>
+  @include('portfolio.analytics-consent', ['measurementId' => config('services.google_analytics.measurement_id')])
+</body>
+</html>

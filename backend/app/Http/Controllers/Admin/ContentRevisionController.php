@@ -8,6 +8,7 @@ use App\Models\ContentRevision;
 use App\Models\Page;
 use App\Models\PortfolioSection;
 use App\Models\PortfolioSetting;
+use App\Models\Post;
 use App\Models\Project;
 use App\Models\Skill;
 use App\Models\SkillCategory;
@@ -33,13 +34,14 @@ class ContentRevisionController extends Controller
         DB::transaction(function () use ($request, $contentRevision) {
             PortfolioSetting::query()->lockForUpdate()->findOrFail(1);
             $snapshot = $contentRevision->snapshot;
-            if ($contentRevision->scope === 'page') {
-                $page = Page::withTrashed()->lockForUpdate()->find($contentRevision->subject_id);
-                if ($page) {
-                    app(ContentHistory::class)->page($page, 'Before restoring page revision', $request->user()->id);
+            if (in_array($contentRevision->scope, ['page', 'post'], true)) {
+                [$model, $table] = $contentRevision->scope === 'page' ? [Page::class, 'pages'] : [Post::class, 'posts'];
+                $item = $model::withTrashed()->lockForUpdate()->find($contentRevision->subject_id);
+                if ($item) {
+                    app(ContentHistory::class)->{$contentRevision->scope}($item, 'Before restoring '.$contentRevision->scope.' revision', $request->user()->id);
                 }
                 Validator::make($snapshot, [
-                    'slug' => [Rule::unique('pages')->ignore($contentRevision->subject_id)],
+                    'slug' => [Rule::unique($table)->ignore($contentRevision->subject_id)],
                     'media_asset_id' => app(MediaLibrary::class)->selectionRules(),
                 ])->validate();
                 foreach (['created_by', 'updated_by'] as $userColumn) {
@@ -47,9 +49,11 @@ class ContentRevisionController extends Controller
                         $snapshot[$userColumn] = null;
                     }
                 }
-                $page ??= new Page;
-                $page->id = $contentRevision->subject_id;
-                $page->forceFill(collect($snapshot)->except(['id', 'created_at', 'updated_at', 'deleted_at'])->all() + ['deleted_at' => null])->save();
+                $item ??= new $model;
+                // Raw attributes from the snapshot, so JSON columns are stored as they were.
+                $item->setRawAttributes(collect($snapshot)->except(['id', 'created_at', 'updated_at', 'deleted_at'])->all() + ['id' => $contentRevision->subject_id, 'deleted_at' => null]
+                    + collect($item->getAttributes())->only(['created_at'])->all());
+                $item->save();
             } elseif ($contentRevision->scope === 'project') {
                 $project = Project::query()->lockForUpdate()->find($contentRevision->subject_id);
                 if ($project) {

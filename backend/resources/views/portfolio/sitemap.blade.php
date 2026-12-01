@@ -8,5 +8,11 @@
 @foreach($pages as $page)
 <url><loc>{{ $baseUrl }}/{{ $page->slug }}</loc><lastmod>{{ $page->updated_at->toAtomString() }}</lastmod></url>
 @endforeach
+@if($posts->isNotEmpty())
+<url><loc>{{ $baseUrl }}/blog</loc><lastmod>{{ $posts->max('updated_at')->toAtomString() }}</lastmod></url>
+@endif
+@foreach($posts as $post)
+<url><loc>{{ $baseUrl }}/blog/{{ $post->slug }}</loc><lastmod>{{ $post->updated_at->toAtomString() }}</lastmod></url>
+@endforeach
 @endif
 </urlset>

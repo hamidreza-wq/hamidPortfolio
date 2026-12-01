@@ -4,6 +4,7 @@ namespace App\Services\SelfTest;
 
 use App\Models\Page;
 use App\Models\PortfolioSetting;
+use App\Models\Post;
 use App\Models\Project;
 use App\Models\User;
 use App\Services\AdminSearch;
@@ -269,9 +270,19 @@ class SelfTest
         foreach (Page::live()->get() as $page) {
             $expected['/'.$page->slug] = $page->title;
         }
+        $unlisted = [];
+        foreach (Post::live()->get() as $post) {
+            $expected['/blog/'.$post->slug] = $post->title;
+            if ($post->noindex) {
+                $unlisted['/blog/'.$post->slug] = true;
+            }
+        }
+        if (Post::live()->exists()) {
+            $expected['/blog'] = 'Blog';
+        }
         $indexing = (bool) PortfolioSetting::find(1)?->indexing_enabled;
         foreach ($expected as $path => $name) {
-            if ($indexing && $listed && ! isset($listed[$path]) && ! Page::where('slug', ltrim($path, '/'))->where('noindex', true)->exists()) {
+            if ($indexing && $listed && ! isset($listed[$path]) && ! isset($unlisted[$path]) && ! Page::where('slug', ltrim($path, '/'))->where('noindex', true)->exists()) {
                 $this->add('SEO', 'Missing from sitemap', 'warn', "\"{$name}\" is published but not in the sitemap.", 'low', $path);
             }
         }
