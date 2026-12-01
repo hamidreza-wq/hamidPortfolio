@@ -330,14 +330,15 @@ function applyPortfolioData(data) {
   };
   document.querySelectorAll("[data-custom-section]").forEach((element) => element.remove());
   for (const section of data.sections ?? []) {
-    if (sectionElements[section.key] || !/^[a-z0-9-]+$/.test(section.key) || !["experience", "education", "services", "testimonials", "custom"].includes(section.type)) continue;
+    if (sectionElements[section.key] || !/^[a-z0-9-]+$/.test(section.key) || !["experience", "education", "services", "testimonials", "blog", "custom"].includes(section.type)) continue;
     const element = document.createElement("section");
     element.id = section.key;
     element.className = "content-section section-shell managed-custom-section";
     element.dataset.customSection = "";
     element.innerHTML = `<div class="section-heading"><p class="eyebrow">${escapeHTML(section.subtitle ?? "")}</p><h2>${escapeHTML(section.title ?? "")}</h2><p>${escapeHTML(section.body ?? "")}</p></div>
       ${section.image ? `<img class="section-image" src="${escapeHTML(safeURL(section.image.url))}" alt="${escapeHTML(section.image.alt ?? "")}" loading="lazy">` : ""}
-      <div class="content-items">${(section.items ?? []).map((item) => `<article class="content-item"><h3>${escapeHTML(item.title ?? "")}</h3><p class="eyebrow">${escapeHTML(item.subtitle ?? "")}</p><p>${escapeHTML(item.body ?? "")}</p></article>`).join("")}</div>`;
+      <div class="content-items">${(section.items ?? []).map((item) => `<article class="content-item"><h3>${item.url ? `<a href="${escapeHTML(safeURL(item.url))}">${escapeHTML(item.title ?? "")}</a>` : escapeHTML(item.title ?? "")}</h3><p class="eyebrow">${escapeHTML(item.subtitle ?? "")}</p><p>${escapeHTML(item.body ?? "")}</p></article>`).join("")}</div>
+      ${section.link?.url ? `<p class="section-more"><a class="button button-quiet" href="${escapeHTML(safeURL(section.link.url))}">${escapeHTML(section.link.label ?? "")} →</a></p>` : ""}`;
     sectionElements[section.key] = element;
   }
   if (Array.isArray(data.sections) && data.sections.length) {

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ContentRevision;
 use App\Models\MediaAsset;
 use App\Models\MenuItem;
+use App\Models\PortfolioSection;
 use App\Models\Post;
 use App\Models\User;
 use App\Services\AssetUsage;
@@ -159,6 +160,39 @@ class BlogTest extends TestCase
 
         $this->create();
         $this->assertStringContainsString('href="/blog"', $this->get('/')->getContent());
+    }
+
+    public function test_a_blog_section_shows_the_three_newest_live_posts_on_the_home_page(): void
+    {
+        PortfolioSection::create(['key' => 'section-latest-posts', 'type' => 'blog', 'label' => 'Blog', 'title' => 'Latest posts',
+            'is_visible' => true, 'show_in_navigation' => true, 'sort_order' => 60, 'items' => [['title' => 'Typed item']],
+            'background_effect' => 'none', 'spacing_top' => 100, 'spacing_bottom' => 100]);
+        $this->assertStringNotContainsString('id="section-latest-posts"', $this->get('/')->getContent(), 'hidden until a post is live');
+
+        foreach (['First', 'Second', 'Third', 'Fourth'] as $day => $title) {
+            $this->create(['title' => $title, 'summary' => "Summary of {$title}.", 'published_at' => '2026-11-0'.($day + 1).' 09:00:00']);
+        }
+        $this->create(['title' => 'Draft post', 'status' => 'draft']);
+        $this->create(['title' => 'Future post', 'published_at' => now()->addWeek()->format('Y-m-d H:i:s')]);
+
+        // The home page renderer writes non-ASCII characters as HTML entities.
+        $html = html_entity_decode($this->get('/')->assertOk()->getContent(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $this->assertStringContainsString('id="section-latest-posts"', $html);
+        $this->assertMatchesRegularExpression('~<a href="/blog/fourth">Fourth</a>.*<a href="/blog/third">Third</a>.*<a href="/blog/second">Second</a>~s', $html, 'newest first');
+        $this->assertStringContainsString('4 November 2026 · 1 min read', $html);
+        $this->assertStringContainsString('Summary of Fourth.', $html);
+        $this->assertStringContainsString('href="/blog">All posts →</a>', $html);
+        foreach (['/blog/first"', 'Draft post', 'Future post', 'Typed item'] as $absent) {
+            $this->assertStringNotContainsString($absent, $html);
+        }
+        $this->assertSame('blog', collect($this->getJsonPayload($html)['sections'])->firstWhere('key', 'section-latest-posts')['type']);
+    }
+
+    private function getJsonPayload(string $html): array
+    {
+        preg_match('~window\.portfolioPayload = (\{.*?\});~s', $html, $match);
+
+        return json_decode($match[1], true, flags: JSON_THROW_ON_ERROR);
     }
 
     public function test_admin_list_search_and_access(): void

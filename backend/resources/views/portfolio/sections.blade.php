@@ -5,9 +5,10 @@
   @if($section['image'])<img class="section-image" src="{{ $section['image']['url'] }}" alt="{{ $section['image']['alt'] }}" loading="lazy">@endif
   <div class="content-items">
     @foreach($section['items'] as $item)
-    <article class="content-item"><h3>{{ $item['title'] }}</h3>@if(!empty($item['subtitle']))<p class="eyebrow">{{ $item['subtitle'] }}</p>@endif<p>{{ $item['body'] ?? '' }}</p></article>
+    <article class="content-item"><h3>@if(!empty($item['url']))<a href="{{ $item['url'] }}">{{ $item['title'] }}</a>@else{{ $item['title'] }}@endif</h3>@if(!empty($item['subtitle']))<p class="eyebrow">{{ $item['subtitle'] }}</p>@endif<p>{{ $item['body'] ?? '' }}</p></article>
     @endforeach
   </div>
+  @if(!empty($section['link']))<p class="section-more"><a class="button button-quiet" href="{{ $section['link']['url'] }}">{{ $section['link']['label'] }} →</a></p>@endif
 </section>
 @endif
 @endforeach
