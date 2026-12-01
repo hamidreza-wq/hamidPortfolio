@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.1 - 2026-12-01
+
+Schema-preserving (14 → 14).
+
+- The privacy notice now covers what UK GDPR expects: who the data
+  controller is and how to reach them (from the site settings), the purpose
+  and lawful basis for each use (consent for analytics and testimonials,
+  legitimate interests for contact replies, pageview counts and security),
+  who else handles data (the host, the email provider, and Google when
+  analytics is allowed, including transfers outside the UK), the rights to
+  object and restrict, and the right to complain to the ICO. The page's
+  language follows the site setting.
+
 ## 0.6.0 - 2026-12-01
 
 **Database schema 13 → 14** (three nullable columns on `portfolio_settings`,
