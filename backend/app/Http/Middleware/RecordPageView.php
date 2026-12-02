@@ -32,6 +32,9 @@ class RecordPageView
         $path = match ($route->getName()) {
             'portfolio.home' => '/',
             'portfolio.projects.show' => '/projects/'.$route->parameter('slug'),
+            'portfolio.blog.index' => '/blog',
+            'portfolio.blog.show' => '/blog/'.$route->parameter('postSlug'),
+            'portfolio.pages.show' => '/'.$route->parameter('pageSlug'),
             default => null,
         };
 

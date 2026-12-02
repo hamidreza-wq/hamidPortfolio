@@ -8,7 +8,7 @@
   <p>Discovery uses GitHub's official anonymous public API. No credentials are requested or stored. Private repositories are disabled.</p>
   <p class="card-help">Account login and immutable owner ID are checked for every repository. This verifies API identity, not your personal name, authorship or copyright. Forks and archived repositories are excluded. README content is not fetched or executed; features are never invented.</p>
   @include('admin.platform.check', ['kind' => 'github', 'label' => 'Scan public repositories'])
-  <p class="card-help">Automatic discovery is enabled: {{ config('platform.schedule.github') }} (UTC), once the scheduler is installed. Renames update the review metadata only, never your edited project.</p>
+  <p class="card-help">Automatic discovery is enabled: {{ config('platform.schedule.github') }} (UTC){{ \App\Services\Health\HealthMonitor::schedulerRunning() ? '' : ', but the scheduler is not running, so it will not happen until the cron job is fixed (see Health)' }}. Renames update the review metadata only, never your edited project.</p>
   <form method="get" class="field-grid"><div class="field"><label for="github-search">Search repository names</label><input id="github-search" name="q" maxlength="100" value="{{ $search }}"></div><div><button class="button" type="submit">Search</button></div></form>
 </section>
 @forelse($repositories as $repo)

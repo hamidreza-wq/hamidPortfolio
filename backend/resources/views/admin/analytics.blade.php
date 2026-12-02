@@ -17,7 +17,7 @@
   @endif
 </section>
 <div class="grid stats">
-  <article class="stat-card"><div class="stat-top"><span>Pageviews / 30 days</span><span class="stat-mark">⌁</span></div><div class="stat-number">{{ number_format($pageViews) }}</div><div class="stat-caption">Public home and published project pages</div></article>
+  <article class="stat-card"><div class="stat-top"><span>Pageviews / 30 days</span><span class="stat-mark">⌁</span></div><div class="stat-number">{{ number_format($pageViews) }}</div><div class="stat-caption">Home, project, blog and standalone pages</div></article>
   <article class="stat-card"><div class="stat-top"><span>Pageviews / 7 days</span><span class="stat-mark">◷</span></div><div class="stat-number">{{ number_format($recentViews) }}</div><div class="stat-caption">Public page requests only</div></article>
 </div>
 <section class="panel" style="margin-bottom:14px">

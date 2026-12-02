@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.3 - 2026-12-02
+
+Schema-preserving (14 → 14).
+
+- Analytics now counts visits to the blog, each blog post and standalone
+  pages such as /software-developer-glasgow. The routes were tagged for
+  counting, but only the home and project pages were ever recorded, so blog
+  and page traffic was missing from Analytics and the dashboard. Visits before
+  this release can't be recovered.
+- The Backups page shows free disk space in GB or TB instead of millions of MB.
+- The Backups and GitHub projects pages say whether the scheduler is actually
+  running, instead of always saying "once the scheduler is installed".
+
 ## 0.6.2 - 2026-12-02
 
 Schema-preserving (14 → 14).

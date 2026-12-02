@@ -7,7 +7,9 @@ use App\Models\PlatformNotice;
 use App\Models\Project;
 use App\Models\User;
 use App\Services\Backups\BackupManager;
+use App\Services\Health\HealthMonitor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 use ZipArchive;
@@ -34,6 +36,17 @@ class BackupTest extends TestCase
     private function admin(): User
     {
         return User::factory()->create(['is_admin' => true, 'password' => self::PASSWORD]);
+    }
+
+    public function test_page_says_whether_the_scheduler_is_actually_running(): void
+    {
+        $admin = $this->admin();
+        $this->actingAs($admin)->get('/admin/backups')->assertOk()
+            ->assertSee('the scheduler is not running')->assertDontSee('once the scheduler is installed');
+
+        Cache::put(HealthMonitor::HEARTBEAT_KEY, now()->toIso8601String());
+        $this->actingAs($admin)->get('/admin/backups')->assertOk()
+            ->assertSee('scheduler running')->assertDontSee('the scheduler is not running');
     }
 
     public function test_backup_contains_every_table_and_upload_and_verifies(): void

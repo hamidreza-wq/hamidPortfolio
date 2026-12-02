@@ -233,6 +233,14 @@ class HealthMonitor
             : ['label' => 'Cache', 'state' => 'critical', 'detail' => 'The "'.config('cache.default').'" cache did not return a stored value. Sign-in throttling and locks depend on it.'];
     }
 
+    /** Whether the cron-driven scheduler has run in the last 10 minutes. */
+    public static function schedulerRunning(): bool
+    {
+        $beat = Cache::get(self::HEARTBEAT_KEY);
+
+        return $beat !== null && Carbon::parse($beat)->gte(now()->subMinutes(10));
+    }
+
     private function scheduler(): array
     {
         $beat = Cache::get(self::HEARTBEAT_KEY);
