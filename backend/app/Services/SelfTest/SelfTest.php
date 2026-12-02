@@ -20,6 +20,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Sleep;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -38,6 +39,10 @@ class SelfTest
     public const REPORT_KEY = 'self-test:last-report';
 
     private const MAX_PAGES = 60;
+
+    private const FETCH_ATTEMPTS = 3;
+
+    private const RETRY_PAUSE_MS = 400;
 
     private array $results = [];
 
@@ -418,13 +423,24 @@ class SelfTest
             return $this->fetched[$path];
         }
         $start = microtime(true);
-        try {
-            $response = app(GithubApi::class)->request($origin.$path, 3_000_000, extraOptions: [
-                'curl' => [CURLOPT_RESOLVE => [$host.':443:'.$ip]], 'proxy' => '',
-            ]);
-            $result = ['status' => $response->status(), 'body' => $response->body(), 'type' => (string) $response->header('Content-Type')];
-        } catch (Throwable) {
-            $result = ['status' => 0, 'body' => '', 'type' => ''];
+        // The crawl runs inside a web request that calls its own site. On shared
+        // hosting the page being fetched sometimes can't reach MySQL for a moment
+        // ("[2002] Operation not permitted") and answers 500, though visitors get
+        // the page. So a server error or no answer is retried before it counts;
+        // a page that is really broken still fails every attempt.
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                $response = app(GithubApi::class)->request($origin.$path, 3_000_000, extraOptions: [
+                    'curl' => [CURLOPT_RESOLVE => [$host.':443:'.$ip]], 'proxy' => '',
+                ]);
+                $result = ['status' => $response->status(), 'body' => $response->body(), 'type' => (string) $response->header('Content-Type')];
+            } catch (Throwable) {
+                $result = ['status' => 0, 'body' => '', 'type' => ''];
+            }
+            if (($result['status'] !== 0 && $result['status'] < 500) || $attempt >= self::FETCH_ATTEMPTS) {
+                break;
+            }
+            Sleep::for(self::RETRY_PAUSE_MS * $attempt)->milliseconds();
         }
 
         return $this->fetched[$path] = $result + ['ms' => (int) round((microtime(true) - $start) * 1000)];

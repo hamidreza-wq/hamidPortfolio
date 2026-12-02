@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.2 - 2026-12-02
+
+Schema-preserving (14 → 14).
+
+- The self-test no longer reports working pages as broken. It checks pages by
+  calling the site from inside the admin request, and on shared hosting that
+  inner request sometimes can't reach MySQL for a moment and answers HTTP 500.
+  A server error or no answer is now retried up to three times; a page that is
+  really broken still fails and is reported.
+
 ## 0.6.1 - 2026-12-01
 
 Schema-preserving (14 → 14).
