@@ -2,7 +2,13 @@
 @section('title', 'Backups')
 @section('breadcrumb', 'Backups')
 @section('content')
-@php($size = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1).' MB' : number_format(max(1, $bytes / 1024)).' KB')
+@php($size = fn ($bytes) => match (true) {
+    $bytes >= 1024 ** 4 => number_format($bytes / 1024 ** 4, 1).' TB',
+    $bytes >= 1024 ** 3 => number_format($bytes / 1024 ** 3, 1).' GB',
+    $bytes >= 1024 ** 2 => number_format($bytes / 1024 ** 2, 1).' MB',
+    default => number_format(max(1, $bytes / 1024)).' KB',
+})
+@php($schedulerRunning = \App\Services\Health\HealthMonitor::schedulerRunning())
 @php($latestAt = $latest ? \App\Services\Backups\BackupManager::createdAt($latest) : null)
 <div class="page-head">
   <div><p class="eyebrow">STUDIO / RECOVERY</p><h1>Backups</h1><p>Every project, section, setting, message, account and uploaded file, saved to private storage on this server and checked by reading it back.</p></div>
@@ -13,7 +19,7 @@
   <article class="stat-card"><div class="stat-top"><span>Last verified backup</span><span class="stat-mark">✓</span></div><div class="stat-number" style="font-size:20px">{{ $latestAt ? $latestAt->diffForHumans() : 'None yet' }}</div><div class="stat-caption">{{ $latestAt ? $latestAt->format('j M Y, H:i').' UTC' : 'Press "Back up now" to create the first one' }}</div></article>
   <article class="stat-card"><div class="stat-top"><span>Backups kept</span><span class="stat-mark">▤</span></div><div class="stat-number">{{ count($backups) }}<span style="color:#858294;font-size:13px;font-weight:400"> / {{ $keep }}</span></div><div class="stat-caption">Oldest removed after each new backup</div></article>
   <article class="stat-card"><div class="stat-top"><span>Space used</span><span class="stat-mark">◫</span></div><div class="stat-number" style="font-size:20px">{{ $size($totalBytes) }}</div><div class="stat-caption">{{ $freeBytes ? $size($freeBytes).' free on this disk' : 'Free space unknown' }}</div></article>
-  <article class="stat-card"><div class="stat-top"><span>Automatic backups</span><span class="stat-mark">◷</span></div><div class="stat-number" style="font-size:20px">Daily</div><div class="stat-caption">Cron {{ $schedule }} (UTC), once the scheduler is installed</div></article>
+  <article class="stat-card"><div class="stat-top"><span>Automatic backups</span><span class="stat-mark">◷</span></div><div class="stat-number" style="font-size:20px">Daily</div><div class="stat-caption">Cron {{ $schedule }} (UTC){{ $schedulerRunning ? ', scheduler running' : ', but the scheduler is not running (see Health)' }}</div></article>
 </div>
 
 @if($latestAt && $latestAt->lt(now()->subHours(36)))

@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\GoogleSearchConsoleConnection;
+use App\Models\Page;
 use App\Models\PageView;
+use App\Models\Post;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -36,6 +38,21 @@ class AnalyticsTest extends TestCase
         $this->assertDatabaseHas('page_views', ['path' => '/', 'referrer_host' => 'google.com']);
         $this->assertDatabaseHas('page_views', ['path' => '/projects/'.$project->slug, 'referrer_host' => null]);
         $this->assertDatabaseMissing('page_views', ['path' => '/?campaign=summer']);
+    }
+
+    public function test_blog_posts_the_blog_index_and_standalone_pages_are_counted(): void
+    {
+        $post = Post::create(['title' => 'Counted post', 'slug' => 'counted-post', 'body' => 'Hello', 'status' => 'published', 'published_at' => now()->subDay()]);
+        Page::create(['title' => 'Counted page', 'slug' => 'counted-page', 'body' => 'Hi', 'status' => 'published']);
+        Post::create(['title' => 'Draft', 'slug' => 'draft-post', 'body' => 'Not yet', 'status' => 'draft']);
+
+        $this->get('/blog')->assertOk();
+        $this->get('/blog/'.$post->slug)->assertOk();
+        $this->get('/counted-page')->assertOk();
+        $this->get('/blog/draft-post')->assertNotFound();
+        $this->get('/blog/feed.xml')->assertOk();
+
+        $this->assertEqualsCanonicalizing(['/blog', '/blog/counted-post', '/counted-page'], PageView::pluck('path')->all());
     }
 
     public function test_first_party_analytics_ignores_own_monitors_bots_and_signed_in_administrators(): void
