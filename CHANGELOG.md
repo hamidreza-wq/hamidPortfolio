@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.6.5 - 2026-12-04
+
+Schema-preserving (14 → 14). Dependency update: `composer.lock` changes, so
+deploy with a fresh `composer install`, not the previous release's `vendor`.
+
+- Security: laravel/framework 13.40.0 → 13.45.0, with the minimum constraint
+  raised to ^13.43. This fixes CVE-2026-142611 (empty array key validation
+  bypass), CVE-2026-142626 (Markdown encoding bypass with cached Blade
+  views), CVE-2026-142634 (mass-assignment guard bypass) and CVE-2026-142645 /
+  CVE-2026-142647 (temporary signed URL expiry bypasses). `composer audit`,
+  which CI runs, is clean again.
+
+## 0.6.4 - 2026-12-04
+
+Schema-preserving (14 → 14).
+
+- Page numbers in the studio no longer break the layout. Lists with more than
+  one page (Security activity, Pages, Blog, Projects, Testimonials, Media,
+  Fonts, Inbox, Content history, Notifications, SEO monitor, GitHub projects,
+  Updates) used Laravel's Tailwind pager, which the studio doesn't style: its
+  arrows grew to fill the page and the page numbers had doubled outlines. They
+  now use a compact pager in the studio's own style, with "Showing x–y of z",
+  Prev/Next and ellipses for long runs of pages.
+
 ## 0.6.3 - 2026-12-02
 
 Schema-preserving (14 → 14).

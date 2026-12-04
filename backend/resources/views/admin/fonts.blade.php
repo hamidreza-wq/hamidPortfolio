@@ -73,5 +73,5 @@
   <section class="panel"><p>No fonts yet. Add one from Google Fonts above.</p></section>
 @endforelse
 </div>
-@if($assets->hasPages())<div class="pagination">{{ $assets->links() }}</div>@endif
+{{ $assets->links() }}
 @endsection

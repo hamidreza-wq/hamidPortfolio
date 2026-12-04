@@ -144,7 +144,7 @@
         </tr>
       @endforeach
     </tbody></table></div>
-    @if($log->hasPages())<div class="pagination">{{ $log->links() }}</div>@endif
+    {{ $log->links() }}
   @endif
 </section>
 @endcan

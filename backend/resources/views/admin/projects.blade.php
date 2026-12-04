@@ -54,7 +54,7 @@
     @empty
       <section class="panel"><p style="color:#9793a8;font-size:10px">{{ $search !== '' ? 'No projects match that search.' : 'No projects yet. Add one above to show it on the portfolio.' }}</p></section>
     @endforelse
-    @if($projects->hasPages())<div class="pagination">{{ $projects->links() }}</div>@endif
+    {{ $projects->links() }}
   </div>
   <aside class="panel preview-card" aria-label="Live portfolio preview">
     <div class="preview-head"><strong>Live website preview</strong><span>PROJECT DRAFT</span></div>

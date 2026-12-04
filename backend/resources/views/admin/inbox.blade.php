@@ -37,7 +37,7 @@
         </article>
       @endforeach
     </div>
-    @if($messages->hasPages())<div class="pagination">{{ $messages->links() }}</div>@endif
+    {{ $messages->links() }}
   @endif
 </section>
 @endsection

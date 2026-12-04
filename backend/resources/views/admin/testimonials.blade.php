@@ -87,6 +87,6 @@
       </article>
     @endforeach
   </div>
-  @if($testimonials->hasPages())<div class="pagination">{{ $testimonials->links() }}</div>@endif
+  {{ $testimonials->links() }}
 @endif
 @endsection

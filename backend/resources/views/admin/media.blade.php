@@ -69,7 +69,7 @@
       </article>
     @endforeach
   </div>
-  @if($assets->hasPages())<div class="pagination">{{ $assets->links() }}</div>@endif
+  {{ $assets->links() }}
 @endif
 
 <style>
