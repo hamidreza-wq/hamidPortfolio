@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.4 - 2026-12-04
+
+Schema-preserving (14 → 14).
+
+- Page numbers in the studio no longer break the layout. Lists with more than
+  one page (Security activity, Pages, Blog, Projects, Testimonials, Media,
+  Fonts, Inbox, Content history, Notifications, SEO monitor, GitHub projects,
+  Updates) used Laravel's Tailwind pager, which the studio doesn't style: its
+  arrows grew to fill the page and the page numbers had doubled outlines. They
+  now use a compact pager in the studio's own style, with "Showing x–y of z",
+  Prev/Next and ellipses for long runs of pages.
+
 ## 0.6.3 - 2026-12-02
 
 Schema-preserving (14 → 14).

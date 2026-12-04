@@ -46,7 +46,7 @@
         @endforeach
       </tbody>
     </table></div>
-    @if($pages->hasPages())<div class="pagination">{{ $pages->links() }}</div>@endif
+    {{ $pages->links() }}
   </section>
 @endif
 @endsection

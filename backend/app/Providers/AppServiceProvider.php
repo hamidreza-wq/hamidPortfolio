@@ -8,6 +8,7 @@ use App\Support\Roles;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -28,6 +29,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Every ->links() renders the studio's own pager. Laravel's default is
+        // the Tailwind view, whose utilities the admin does not load, so its
+        // chevron SVGs grew to fill the page (seen on Security, 0.6.3).
+        Paginator::defaultView('admin.partials.pagination');
+        Paginator::defaultSimpleView('admin.partials.pagination-simple');
+
         Event::listen(CommandStarting::class, [DestructiveDatabaseGuard::class, 'handle']);
 
         // One gate per role permission, for @can('content') and friends in views.
