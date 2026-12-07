@@ -120,7 +120,7 @@ class AnalyticsController extends Controller
                 throw new IntegrationFailure('Google did not issue a refresh token. Revoke the existing grant in Google Account permissions and connect again.');
             }
             if (! $searchConsole->canAccessProperty($siteUrl, $tokens['access_token'])) {
-                throw new IntegrationFailure('This Google account does not have access to the selected Search Console property.');
+                throw new IntegrationFailure('This Google account does not have verified access to the selected Search Console property. Check it is verified in Search Console, then connect again.');
             }
         } catch (IntegrationFailure $exception) {
             return redirect()->route('admin.analytics')->withErrors(['google' => $exception->getMessage()]);
