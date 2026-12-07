@@ -186,6 +186,45 @@ class AnalyticsTest extends TestCase
         $this->assertSame(0, GoogleSearchConsoleConnection::count());
     }
 
+    public function test_unverified_property_is_rejected_at_connect(): void
+    {
+        config(['services.google_search_console.client_id' => 'fixture', 'services.google_search_console.client_secret' => 'fixture']);
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['access_token' => 'fixture-access', 'refresh_token' => 'fixture-refresh']),
+            'searchconsole.googleapis.com/*' => Http::response(['siteEntry' => [
+                ['siteUrl' => 'sc-domain:portfolio.example', 'permissionLevel' => 'siteUnverifiedUser'],
+            ]]),
+        ]);
+        $this->actingAs(User::factory()->create(['is_admin' => true]))
+            ->withSession(['google_search_console_state' => 'expected-state', 'google_search_console_site' => 'sc-domain:portfolio.example'])
+            ->get('/admin/analytics/google/callback?state=expected-state&code=example')
+            ->assertRedirect(route('admin.analytics'))
+            ->assertSessionHasErrors(['google' => 'This Google account does not have verified access to the selected Search Console property. Check it is verified in Search Console, then connect again.']);
+        $this->assertSame(0, GoogleSearchConsoleConnection::count());
+    }
+
+    public function test_rejected_report_shows_googles_reason_and_the_verification_fix(): void
+    {
+        config(['services.google_search_console.client_id' => 'fixture', 'services.google_search_console.client_secret' => 'fixture']);
+        GoogleSearchConsoleConnection::create(['site_url' => 'sc-domain:portfolio.example', 'refresh_token' => 'fixture-refresh', 'connected_at' => now()]);
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['access_token' => 'fixture-access']),
+            'searchconsole.googleapis.com/*' => Http::response(['error' => [
+                'code' => 403,
+                'message' => "User does not have sufficient permission for site 'sc-domain:portfolio.example'.",
+                'status' => 'PERMISSION_DENIED',
+            ]], 403),
+        ]);
+
+        $this->actingAs(User::factory()->create(['is_admin' => true]))->get('/admin/analytics')
+            ->assertOk()
+            ->assertSee('cannot read sc-domain:portfolio.example')
+            ->assertSee('verify ownership again')
+            ->assertSee('Google 403: User does not have sufficient permission')
+            ->assertDontSee('did not return a usable search report')
+            ->assertDontSee('fixture-access');
+    }
+
     public function test_expired_refresh_token_explains_cause_and_offers_reconnect(): void
     {
         config(['services.google_search_console.client_id' => 'fixture', 'services.google_search_console.client_secret' => 'fixture']);

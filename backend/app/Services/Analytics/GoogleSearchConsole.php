@@ -5,6 +5,7 @@ namespace App\Services\Analytics;
 use App\Models\GoogleSearchConsoleConnection;
 use App\Services\Platform\IntegrationFailure;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -51,8 +52,12 @@ class GoogleSearchConsole
 
         $sites = $response->json('siteEntry');
 
+        // Google also lists properties the account added but never verified (siteUnverifiedUser);
+        // those cannot be queried, so they do not count as access.
         return is_array($sites) && collect($sites)->contains(
-            fn ($site) => is_array($site) && ($site['siteUrl'] ?? null) === $siteUrl
+            fn ($site) => is_array($site)
+                && ($site['siteUrl'] ?? null) === $siteUrl
+                && ($site['permissionLevel'] ?? null) !== 'siteUnverifiedUser'
         );
     }
 
@@ -72,7 +77,11 @@ class GoogleSearchConsole
             throw new IntegrationFailure('Google Search Console report could not be reached.');
         }
 
-        if (! $response->successful() || ! is_array($response->json())) {
+        if (! $response->successful()) {
+            throw $this->reportFailure($response, $connection->site_url);
+        }
+
+        if (! is_array($response->json())) {
             throw new IntegrationFailure('Google Search Console did not return a usable search report.');
         }
 
@@ -98,6 +107,33 @@ class GoogleSearchConsole
             'impressions' => $impressions,
             'average_position' => $weightedPosition,
         ];
+    }
+
+    private function reportFailure(Response $response, string $siteUrl): IntegrationFailure
+    {
+        $status = $response->status();
+        $googleMessage = $response->json('error.message');
+        $googleMessage = is_string($googleMessage) ? mb_substr($googleMessage, 0, 200) : null;
+
+        Log::warning('Google Search Console report request failed.', [
+            'status' => $status,
+            'site_url' => $siteUrl,
+            'error_status' => is_string($response->json('error.status')) ? $response->json('error.status') : null,
+            'error_message' => $googleMessage,
+        ]);
+
+        $message = match (true) {
+            $status === 403, $status === 404 => "Google says this account cannot read {$siteUrl}. "
+                .'In Search Console, check the property is still verified (a removed DNS verification record un-verifies it), '
+                .'verify ownership again, then reload this page.',
+            $status === 429 => 'Google Search Console rate-limited the report. Try again in a few minutes.',
+            $status >= 500 => 'Google Search Console is temporarily unavailable. Try again later.',
+            default => 'Google Search Console did not return a usable search report.',
+        };
+
+        return new IntegrationFailure($googleMessage
+            ? "{$message} (Google {$status}: {$googleMessage})"
+            : "{$message} (Google {$status})");
     }
 
     private function refreshAccessToken(string $refreshToken): string

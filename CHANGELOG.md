@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.6 - 2026-12-07
+
+Schema-preserving (14 → 14).
+
+- Search Console errors on the Analytics page now say what went wrong. When
+  Google refuses the search report, the message names the property, gives the
+  likely fix (a property that is no longer verified, a rate limit or a Google
+  outage) and ends with Google's own reason. The failure is also logged.
+- Connecting Search Console now refuses a property that Google lists but has
+  not verified for the account, since its data can never be read.
+
 ## 0.6.5 - 2026-12-04
 
 Schema-preserving (14 → 14). Dependency update: `composer.lock` changes, so
