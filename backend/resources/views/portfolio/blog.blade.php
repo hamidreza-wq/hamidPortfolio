@@ -40,6 +40,7 @@
       @endif
     @endif
   </main>
+  @include('portfolio.partials.site-footer')
   @include('portfolio.analytics-consent', ['measurementId' => config('services.google_analytics.measurement_id')])
 </body>
 </html>

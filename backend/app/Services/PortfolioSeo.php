@@ -68,6 +68,9 @@ class PortfolioSeo
             'imageAlt' => ($media['alt'] ?? '') ?: ($project?->name ?? $settings->site_title),
             'imageWidth' => $media['width'] ?? null,
             'imageHeight' => $media['height'] ?? null,
+            // The site's own entities, for other page types to include in their structured data.
+            'person' => $person,
+            'website' => $website,
             'structured' => $project ? [
                 '@context' => 'https://schema.org',
                 '@type' => 'CreativeWork',

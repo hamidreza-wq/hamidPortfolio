@@ -41,6 +41,7 @@
       </section>
     @endif
   </main>
+  @include('portfolio.partials.site-footer')
   @include('portfolio.analytics-consent', ['measurementId' => $analyticsMeasurementId])
 </body>
 </html>

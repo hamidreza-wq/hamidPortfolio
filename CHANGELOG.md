@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.7 - 2026-12-07
+
+Schema-preserving (14 → 14).
+
+- Project pages, the blog, blog posts, custom pages and the privacy notice now
+  end with the same footer menu as the homepage (set on the Menus page), so
+  links such as "Software developer in Glasgow" appear on every page instead
+  of only on the homepage. Homepage section links in it point back to the
+  homepage.
+- Custom pages' structured data now includes the site owner (name, job title,
+  town, region, country and skills) and marks the page as being about them,
+  with a breadcrumb, so search engines connect a page like "Software developer
+  in Glasgow" to the person and place.
+
 ## 0.6.6 - 2026-12-07
 
 Schema-preserving (14 → 14).

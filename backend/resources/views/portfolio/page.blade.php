@@ -25,6 +25,7 @@
     @if($image)<img class="project-featured-image" src="{{ $image['url'] }}" alt="{{ $image['alt'] }}">@endif
     <div class="custom-page-body">{!! $html !!}</div>
   </main>
+  @include('portfolio.partials.site-footer')
   @include('portfolio.analytics-consent', ['measurementId' => config('services.google_analytics.measurement_id')])
 </body>
 </html>

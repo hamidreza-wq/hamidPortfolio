@@ -60,6 +60,7 @@
     <p>You can ask for a copy of the personal information this site holds about you, or for it to be corrected or deleted. You can also object to its use, or ask for its use to be restricted. Send the request through the contact form from the email address you used, so it can be matched to your records. Page-view counts are not linked to any person, so there is nothing to retrieve from them.</p>
     <p>If you're unhappy with how your information is handled, please get in touch first. You also have the right to complain to the Information Commissioner's Office (ICO) at <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener noreferrer">ico.org.uk</a>.</p>
   </main>
+  @include('portfolio.partials.site-footer', ['settings' => $owner])
   @include('portfolio.analytics-consent', ['measurementId' => config('services.google_analytics.measurement_id')])
 </body>
 </html>

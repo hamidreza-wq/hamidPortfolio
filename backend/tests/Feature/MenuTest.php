@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\MenuItem;
+use App\Models\Page;
 use App\Models\PortfolioSection;
 use App\Models\PortfolioSetting;
+use App\Models\Post;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -89,6 +91,25 @@ class MenuTest extends TestCase
         $this->add(['menu' => 'footer', 'type' => 'url', 'target_url' => 'mailto:hello@example.com', 'label' => 'Email'])->assertSessionHas('status');
 
         $this->assertMatchesRegularExpression('~<nav class="footer-menu" data-menu="" aria-label="Footer"><a data-menu="" href="mailto:hello@example.com">Email</a></nav>.*?class="privacy-link"~s', $this->get('/')->getContent());
+    }
+
+    public function test_footer_menu_renders_on_every_standalone_page(): void
+    {
+        $project = Project::firstOrFail();
+        $project->update(['is_published' => true]);
+        $page = Page::create(['title' => 'Software developer in Glasgow', 'slug' => 'software-developer-glasgow', 'body' => 'Hello', 'status' => 'published']);
+        $post = Post::create(['title' => 'A post', 'slug' => 'a-post', 'body' => 'Hi', 'status' => 'published', 'published_at' => now()->subDay()]);
+        $section = PortfolioSection::where('is_visible', true)->firstOrFail();
+        $this->add(['menu' => 'footer', 'type' => 'custom_page', 'target_custom_page' => $page->id])->assertSessionHas('status');
+        $this->add(['menu' => 'footer', 'type' => 'section', 'target_section' => $section->key, 'label' => 'Jump'])->assertSessionHas('status');
+        auth()->logout();
+
+        foreach (['/projects/'.$project->slug, '/'.$page->slug, '/blog', '/blog/'.$post->slug, '/privacy'] as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            $this->assertMatchesRegularExpression('~<nav class="footer-menu" aria-label="Footer">\s*<a href="/software-developer-glasgow">Software developer in Glasgow</a>~', $html, $path);
+            // A homepage section link points back at the homepage from other pages.
+            $this->assertStringContainsString('href="'.route('portfolio.home').'#'.$section->key.'">Jump</a>', $html, $path);
+        }
     }
 
     public function test_unsafe_or_incomplete_items_are_rejected(): void
