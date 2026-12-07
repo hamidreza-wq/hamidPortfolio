@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Services\DestructiveDatabaseGuard;
+use App\Services\MenuBuilder;
 use App\Support\Roles;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
@@ -12,6 +13,7 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The standalone public pages share the homepage's footer menu.
+        View::composer('portfolio.partials.site-footer', fn ($view) => $view->with('footerMenu', app(MenuBuilder::class)->links('footer')));
+
         // Every ->links() renders the studio's own pager. Laravel's default is
         // the Tailwind view, whose utilities the admin does not load, so its
         // chevron SVGs grew to fill the page (seen on Security, 0.6.3).

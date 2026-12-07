@@ -37,10 +37,28 @@ class PublicPageController extends Controller
             'robots' => ($indexable ? 'index' : 'noindex').', '.($settings->robots_follow && ! $preview ? 'follow' : 'nofollow'),
             'image' => $media['url'] ?? $seo['image'], 'imageAlt' => $media['alt'] ?? $seo['imageAlt'],
             'imageWidth' => $media['width'] ?? $seo['imageWidth'], 'imageHeight' => $media['height'] ?? $seo['imageHeight'],
+            // The page is about the site's owner, so it carries the same Person (with location and
+            // skills) as the homepage; search engines then connect a page like "Software developer
+            // in Glasgow" to that person.
             'structured' => [
-                '@context' => 'https://schema.org', '@type' => 'WebPage', '@id' => $canonical,
-                'url' => $canonical, 'name' => $title, 'description' => $description, 'inLanguage' => $settings->language,
-                'isPartOf' => ['@type' => 'WebSite', 'url' => app(PortfolioSeo::class)->baseUrl($settings).'/', 'name' => $settings->site_title],
+                '@context' => 'https://schema.org',
+                '@graph' => [
+                    $seo['website'],
+                    $seo['person'],
+                    [
+                        '@type' => 'WebPage', '@id' => $canonical,
+                        'url' => $canonical, 'name' => $title, 'description' => $description, 'inLanguage' => $settings->language,
+                        'isPartOf' => ['@id' => $seo['website']['@id']],
+                        'about' => ['@id' => $seo['person']['@id']],
+                        'breadcrumb' => [
+                            '@type' => 'BreadcrumbList',
+                            'itemListElement' => [
+                                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $seo['website']['url']],
+                                ['@type' => 'ListItem', 'position' => 2, 'name' => $page->title, 'item' => $canonical],
+                            ],
+                        ],
+                    ],
+                ],
             ],
         ]);
 

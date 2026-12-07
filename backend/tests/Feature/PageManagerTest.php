@@ -6,6 +6,7 @@ use App\Models\ContentRevision;
 use App\Models\MediaAsset;
 use App\Models\MenuItem;
 use App\Models\Page;
+use App\Models\PortfolioSetting;
 use App\Models\User;
 use App\Services\AssetUsage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,6 +44,26 @@ class PageManagerTest extends TestCase
             ->assertSee('<link rel="canonical" href="http://localhost/services">', false)
             ->assertSee('Help with web apps.');
         $this->get('/sitemap.xml')->assertSee('http://localhost/services');
+    }
+
+    public function test_page_structured_data_is_about_the_site_owner_with_their_location(): void
+    {
+        PortfolioSetting::query()->findOrFail(1)->update(['location_locality' => 'Glasgow', 'location_region' => 'Scotland', 'location_country' => 'GB']);
+        $this->create(['seo_description' => 'Laravel and React work for Glasgow businesses.'])->assertRedirect();
+        auth()->logout();
+
+        $html = $this->get('/services')->assertOk()->getContent();
+        preg_match('~<script[^>]*application/ld\+json[^>]*>(.*?)</script>~s', $html, $json);
+        $this->assertArrayHasKey(1, $json, 'The page has no JSON-LD block.');
+        $graph = collect(json_decode($json[1], true, flags: JSON_THROW_ON_ERROR)['@graph'])->keyBy('@type');
+
+        $this->assertSame('Glasgow', $graph['Person']['address']['addressLocality']);
+        $this->assertSame('http://localhost/#person', $graph['Person']['@id']);
+        $this->assertSame(['@id' => 'http://localhost/#person'], $graph['WebPage']['about']);
+        $this->assertSame(['@id' => 'http://localhost/#website'], $graph['WebPage']['isPartOf']);
+        $this->assertSame('Laravel and React work for Glasgow businesses.', $graph['WebPage']['description']);
+        $this->assertSame('http://localhost/services', $graph['WebPage']['breadcrumb']['itemListElement'][1]['item']);
+        $this->assertSame('http://localhost/', $graph['WebSite']['url']);
     }
 
     public function test_pages_follow_the_active_theme_including_light_themes(): void
