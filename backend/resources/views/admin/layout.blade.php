@@ -12,6 +12,8 @@
     @media(max-width:1100px){.editor-layout{grid-template-columns:minmax(0,1fr) minmax(300px,.8fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.media-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:800px){.sidebar{width:220px;transform:translateX(-101%);transition:transform .2s ease}.sidebar.open{transform:translateX(0);box-shadow:20px 0 60px rgba(0,0,0,.38)}.main{margin-left:0}.topbar{padding:0 20px}.menu-toggle{display:grid;place-items:center}.content{padding:25px 20px 40px}.editor-layout{grid-template-columns:1fr}.preview-card{position:relative;top:auto}.preview-frame{height:620px;min-height:420px}.upload-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:520px){.content{padding-inline:15px}.topbar{height:58px;padding-inline:15px}.top-actions .button-quiet{display:none}.page-head{align-items:flex-start;flex-direction:column}.stats{gap:9px}.stat-card{padding:13px}.stat-number{font-size:24px}.dashboard-columns{grid-template-columns:1fr}.field-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.project-editor{grid-template-columns:1fr}.project-editor-actions{flex-direction:row;flex-wrap:wrap}.project-editor-actions .button{width:auto}.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.upload-form{grid-template-columns:1fr}.preview-frame{height:540px}.activity-time{display:none}}
+    .nav-badge{margin-left:auto;min-width:19px;padding:2px 6px;border-radius:999px;color:#15111e;background:#c4b1ff;font-family:var(--mono);font-size:8px;font-weight:700;text-align:center}.nav-badge[hidden]{display:none}
+    .mail-toast{position:fixed;z-index:30;right:22px;bottom:22px;display:flex;align-items:center;gap:12px;max-width:min(380px,calc(100vw - 44px));padding:13px 14px;border:1px solid rgba(194,173,255,.32);border-radius:9px;color:#efeaf9;background:rgba(21,20,35,.97);box-shadow:0 18px 60px rgba(0,0,0,.45);font-size:10px}.mail-toast a{color:#c4b1ff;font-weight:600;white-space:nowrap}.mail-toast button{border:0;background:none;color:#8f8ba0;cursor:pointer;font-size:13px}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
     .platform-card{margin-bottom:16px;overflow-wrap:anywhere}
     .platform-card h2{font-size:14px}
@@ -108,6 +110,9 @@
     <p class="nav-label">WORKSPACE</p>
     @if($canOpen('admin.dashboard'))
     <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}"><span class="nav-icon">◈</span>Overview</a>
+    @endif
+    @if($canOpen('admin.mailbox.index'))
+    <a class="nav-link {{ request()->routeIs('admin.mailbox.*') ? 'active' : '' }}" href="{{ route('admin.mailbox.index') }}"><span class="nav-icon">✉</span>Mailbox <span class="nav-badge" data-mailbox-badge hidden></span></a>
     @endif
     @if($canOpen('admin.analytics'))
     <a class="nav-link {{ request()->routeIs('admin.analytics*') ? 'active' : '' }}" href="{{ route('admin.analytics') }}"><span class="nav-icon">⌁</span>Analytics</a>
@@ -355,6 +360,92 @@
     });
   });
 </script>
+@if(auth()->check() && auth()->user()->canOpenRoute('admin.mailbox.poll'))
+<script>
+  // New-mail check: once a minute while this tab is visible, paused while it
+  // is hidden. Everything is built with textContent, never innerHTML.
+  (() => {
+    const endpoint = @json(route('admin.mailbox.poll'));
+    const mailboxUrl = @json(route('admin.mailbox.index'));
+    const storageKey = 'studio.mailbox.unread';
+    const baseTitle = document.title.replace(/^\(\d+\)\s*/, '');
+    let timer = null;
+    let stopped = false;
+
+    const render = (count) => {
+      document.querySelectorAll('[data-mailbox-badge]').forEach((badge) => {
+        badge.hidden = !count;
+        badge.textContent = count ? String(count) : '';
+        badge.setAttribute('aria-label', count ? count + ' unread emails' : '');
+      });
+      document.querySelectorAll('[data-mailbox-unread]').forEach((node) => { node.textContent = count === null ? '—' : String(count); });
+      document.title = (count ? '(' + count + ') ' : '') + baseTitle;
+    };
+
+    const toast = (added) => {
+      document.querySelector('#mail-toast')?.remove();
+      const box = Object.assign(document.createElement('div'), { id: 'mail-toast', className: 'mail-toast' });
+      box.setAttribute('role', 'status');
+      const text = Object.assign(document.createElement('span'), { textContent: added === 1 ? 'You have a new email.' : 'You have ' + added + ' new emails.' });
+      const link = Object.assign(document.createElement('a'), { href: mailboxUrl, textContent: 'Open mailbox' });
+      const close = Object.assign(document.createElement('button'), { type: 'button', textContent: '×' });
+      close.setAttribute('aria-label', 'Dismiss');
+      close.addEventListener('click', () => box.remove());
+      box.append(text, link, close);
+      document.body.append(box);
+      setTimeout(() => box.remove(), 10000);
+    };
+
+    const notify = (added) => {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const note = new Notification('New email', { body: added === 1 ? 'You have a new email.' : 'You have ' + added + ' new emails.', tag: 'studio-mailbox' });
+      note.onclick = () => { window.focus(); window.location.assign(mailboxUrl); };
+    };
+
+    const check = async () => {
+      if (stopped || document.hidden) return;
+      try {
+        const response = await fetch(endpoint, { headers: { Accept: 'application/json' }, credentials: 'same-origin', redirect: 'manual' });
+        if (response.status === 401 || response.status === 403 || response.type === 'opaqueredirect') { stopped = true; clearInterval(timer); return; }
+        if (!response.ok) return;
+        const data = await response.json();
+        if (typeof data.unread !== 'number') { render(null); return; }
+        const previous = sessionStorage.getItem(storageKey);
+        if (previous !== null && data.unread > Number(previous)) {
+          toast(data.unread - Number(previous));
+          notify(data.unread - Number(previous));
+        }
+        sessionStorage.setItem(storageKey, String(data.unread));
+        render(data.unread);
+      } catch (error) {
+        // Offline or the server is busy: try again next minute.
+      }
+    };
+
+    const start = () => { clearInterval(timer); timer = setInterval(check, 60000); };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { clearInterval(timer); return; }
+      check();
+      start();
+    });
+    window.addEventListener('mailbox:changed', () => { sessionStorage.removeItem(storageKey); setTimeout(check, 500); });
+
+    // Desktop alerts are only requested after a click on this button.
+    document.querySelectorAll('[data-mailbox-notify]').forEach((button) => {
+      if (!('Notification' in window) || Notification.permission !== 'default') return;
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        const answer = await Notification.requestPermission();
+        button.textContent = answer === 'granted' ? 'Desktop alerts are on' : 'Desktop alerts are blocked';
+        button.disabled = true;
+      });
+    });
+
+    check();
+    if (!document.hidden) start();
+  })();
+</script>
+@endif
 @stack('scripts')
 </body>
 </html>

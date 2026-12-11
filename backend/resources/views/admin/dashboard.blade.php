@@ -6,10 +6,14 @@
   <div><p class="eyebrow">YOUR DIGITAL UNIVERSE / OVERVIEW</p><h1>Good to see you, {{ auth()->user()->name }}.</h1><p>A clear snapshot of your portfolio, publishing status, and recent activity.</p></div>
   @can('content')<a class="button button-primary" href="{{ route('admin.site-editor.edit') }}">Open live editor <span aria-hidden="true">↗</span></a>@endcan
 </div>
-<div class="grid stats">
+@php($showMailbox = auth()->user()->canOpenRoute('admin.mailbox.index'))
+<div class="grid stats" @if($showMailbox) style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))" @endif>
   <article class="stat-card"><div class="stat-top"><span>All projects</span><span class="stat-mark">▧</span></div><div class="stat-number">{{ $projectCount }}</div><div class="stat-caption">{{ $publishedCount }} published · {{ $draftCount }} draft</div></article>
   <article class="stat-card"><div class="stat-top"><span>Published sections</span><span class="stat-mark">◉</span></div><div class="stat-number">{{ $sectionCount }}<span style="color:#858294;font-size:13px;font-weight:400"> / {{ $totalSections }}</span></div><div class="stat-caption">Visibility managed in the live editor</div></article>
   <article class="stat-card"><div class="stat-top"><span>Unread messages</span><span class="stat-mark">✉</span></div><div class="stat-number">{{ $unreadMessages }}</div><div class="stat-caption">Contact inbox submissions</div></article>
+  @if($showMailbox)
+  <a class="stat-card" href="{{ route('admin.mailbox.index') }}"><div class="stat-top"><span>Unread email</span><span class="stat-mark">✉</span></div><div class="stat-number" data-mailbox-unread>{{ $mailboxUnread ?? '—' }}</div><div class="stat-caption">In your {{ config('mailbox.address') }} inbox</div></a>
+  @endif
   <article class="stat-card"><div class="stat-top"><span>Media storage</span><span class="stat-mark">▤</span></div><div class="stat-number">{{ number_format($mediaBytes / 1048576, 1) }}<span style="color:#858294;font-size:13px;font-weight:400"> MB</span></div><div class="stat-caption">Uploaded image library</div></article>
 </div>
 <div class="grid dashboard-columns">

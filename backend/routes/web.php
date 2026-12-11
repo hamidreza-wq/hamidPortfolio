@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FontController;
 use App\Http\Controllers\Admin\HealthController;
 use App\Http\Controllers\Admin\HelpController;
+use App\Http\Controllers\Admin\MailboxController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\PageController;
@@ -67,7 +68,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/admin/login/two-factor', [AuthController::class, 'verifyChallenge'])->middleware('throttle:10,1')->name('admin.two-factor.verify');
 });
 
-Route::middleware(['auth', 'auth.session', 'admin', 'admin.permission'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'auth.session', 'admin', 'admin.idle', 'admin.permission'])->prefix('admin')->name('admin.')->group(function () {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
@@ -186,6 +187,18 @@ Route::middleware(['auth', 'auth.session', 'admin', 'admin.permission'])->prefix
     Route::get('/inbox', [ContactMessageController::class, 'index'])->name('inbox.index');
     Route::patch('/inbox/{contactMessage}', [ContactMessageController::class, 'update'])->name('inbox.update');
     Route::delete('/inbox/{contactMessage}', [ContactMessageController::class, 'destroy'])->name('inbox.destroy');
+    // The owner's own email (IMAP/SMTP). Folder and UID travel as parameters
+    // because IMAP folder names contain dots and slashes.
+    Route::get('/mailbox', [MailboxController::class, 'index'])->middleware('throttle:mailbox-read')->name('mailbox.index');
+    Route::get('/mailbox/poll', [MailboxController::class, 'poll'])->middleware('throttle:mailbox-poll')->name('mailbox.poll');
+    Route::get('/mailbox/message', [MailboxController::class, 'show'])->middleware('throttle:mailbox-read')->name('mailbox.show');
+    Route::get('/mailbox/message/body', [MailboxController::class, 'body'])->middleware('throttle:mailbox-read')->name('mailbox.body');
+    Route::get('/mailbox/message/attachment', [MailboxController::class, 'attachment'])->middleware('throttle:mailbox-read')->name('mailbox.attachment');
+    Route::get('/mailbox/compose', [MailboxController::class, 'compose'])->middleware('throttle:mailbox-read')->name('mailbox.compose');
+    Route::post('/mailbox/send', [MailboxController::class, 'send'])->middleware('throttle:mailbox-send')->name('mailbox.send');
+    Route::patch('/mailbox/message/seen', [MailboxController::class, 'seen'])->middleware('throttle:mailbox-change')->name('mailbox.seen');
+    Route::post('/mailbox/message/move', [MailboxController::class, 'move'])->middleware('throttle:mailbox-change')->name('mailbox.move');
+    Route::delete('/mailbox/message', [MailboxController::class, 'destroy'])->middleware('throttle:mailbox-change')->name('mailbox.destroy');
 });
 
 // Standalone pages live at the top level. Registered last, and the pattern

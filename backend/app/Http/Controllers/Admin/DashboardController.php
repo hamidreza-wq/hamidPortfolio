@@ -10,6 +10,7 @@ use App\Models\PageView;
 use App\Models\PortfolioSection;
 use App\Models\PortfolioSetting;
 use App\Models\Project;
+use App\Services\Mailbox\Mailbox;
 use Illuminate\Support\Collection;
 
 class DashboardController extends Controller
@@ -43,6 +44,8 @@ class DashboardController extends Controller
             'publishedCount' => Project::where('is_published', true)->count(),
             'draftCount' => Project::where('is_published', false)->count(),
             'unreadMessages' => ContactMessage::where('status', 'unread')->count(),
+            // Cached value only: the page never waits for the mail server.
+            'mailboxUnread' => request()->user()->canOpenRoute('admin.mailbox.index') ? app(Mailbox::class)->cachedUnread() : null,
             'mediaBytes' => MediaAsset::sum('size_bytes'),
             'pageViews' => PageView::where('viewed_at', '>=', now()->subDays(29)->startOfDay())->count(),
             'sectionCount' => PortfolioSection::where('is_visible', true)->count(),

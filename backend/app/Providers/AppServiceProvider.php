@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\Admin\MailboxController;
 use App\Models\User;
 use App\Services\DestructiveDatabaseGuard;
+use App\Services\Mailbox\MailboxClient;
+use App\Services\Mailbox\WebklexMailboxClient;
 use App\Services\MenuBuilder;
 use App\Support\Roles;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -23,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(MailboxClient::class, fn () => new WebklexMailboxClient((array) config('mailbox.imap')));
     }
 
     /**
@@ -50,5 +53,17 @@ class AppServiceProvider extends ServiceProvider
         // Named, so search-as-you-type keeps its own counter instead of sharing
         // the per-user counter that plain throttle:N,M routes use.
         RateLimiter::for('admin-search', fn (Request $request) => Limit::perMinute(120)->by('admin-search:'.$request->user()?->id));
+        // The Mailbox has its own counters, so reading mail never uses up the
+        // shared per-user counter that guards deploys, backups and 2FA.
+        $limitReached = fn (Request $request, string $message) => fn () => app(MailboxController::class)->refill($request, ['mailbox' => [$message]], 429, lookup: false);
+        RateLimiter::for('mailbox-send', fn (Request $request) => [
+            Limit::perHour((int) config('mailbox.sends_per_hour', 30))->by('mailbox-send-hour:'.$request->user()?->id)
+                ->response($limitReached($request, 'You have sent the most emails allowed in an hour. Try again later.')),
+            Limit::perDay((int) config('mailbox.sends_per_day', 100))->by('mailbox-send-day:'.$request->user()?->id)
+                ->response($limitReached($request, 'You have sent the most emails allowed in a day. Try again tomorrow.')),
+        ]);
+        RateLimiter::for('mailbox-read', fn (Request $request) => Limit::perMinute(90)->by('mailbox-read:'.$request->user()?->id));
+        RateLimiter::for('mailbox-poll', fn (Request $request) => Limit::perMinute(20)->by('mailbox-poll:'.$request->user()?->id));
+        RateLimiter::for('mailbox-change', fn (Request $request) => Limit::perMinute(30)->by('mailbox-change:'.$request->user()?->id));
     }
 }

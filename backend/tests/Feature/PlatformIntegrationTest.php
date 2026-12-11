@@ -705,10 +705,14 @@ class PlatformIntegrationTest extends TestCase
         $notices = app(Notices::class);
         $notices->put('same', 'seo', 'medium', 'Title', 'Message', 'admin.platform.seo');
         $notice = PlatformNotice::firstOrFail();
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin);
         $this->patch('/admin/notifications/'.$notice->id, ['action' => 'snooze'])->assertRedirect();
         $this->assertSame(0, PlatformNotice::visible()->count());
         $this->travel(25)->hours();
+        // A day without activity signs the administrator out; sign in again.
+        $this->flushSession();
+        $this->actingAs($admin);
         $this->assertSame(1, PlatformNotice::visible()->count());
         $this->patch('/admin/notifications/'.$notice->id, ['action' => 'dismiss'])->assertRedirect();
         $notices->put('same', 'seo', 'medium', 'Title', 'Message', 'admin.platform.seo');
