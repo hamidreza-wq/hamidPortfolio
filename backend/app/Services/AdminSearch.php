@@ -60,6 +60,7 @@ class AdminSearch
         ['Themes', 'admin.themes.index', 'theme design colours colors palette dark look style restore default import export preset'],
         ['Fonts', 'admin.fonts.index', 'typography typeface woff upload licence license'],
         ['Contact inbox', 'admin.inbox.index', 'messages email enquiries contact form'],
+        ['Mailbox', 'admin.mailbox.index', 'email mail inbox imap send reply forward hostinger webmail unread compose'],
         ['Software updates', 'admin.platform.updates', 'release version upgrade deploy laravel php dependencies'],
         ['GitHub projects', 'admin.platform.github', 'repositories discovery import review'],
         ['SEO monitoring', 'admin.platform.seo', 'search engine optimisation optimization sitemap robots scan findings'],

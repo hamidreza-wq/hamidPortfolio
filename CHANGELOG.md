@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.6.8 - 2026-12-11
+
+Schema-preserving (14 → 14). Dependency update: `composer.lock` changes, so
+deploy with a fresh `composer install`, not the previous release's `vendor`.
+
+- New **Mailbox** page (owners only): read, search, answer, forward and send
+  the site owner's own email (the Hostinger mailbox the site already sends
+  from) without leaving the dashboard. Folders (Inbox, Sent, Drafts, Spam,
+  Trash and your own) come from the mail server with unread counts. Replies
+  keep the conversation together (In-Reply-To / References), forwards can
+  carry the original attachments, and every sent message is also saved to
+  the Sent folder so it shows in webmail. Move to Spam or Trash, mark as read
+  or unread, and delete for good from Trash.
+- New-mail alerts: every dashboard page checks once a minute while its tab is
+  visible (paused in the background). The Mailbox menu link shows the unread
+  count, the tab title starts with it, a notice appears in the corner when
+  something new arrives, and the Overview page has an Unread email tile.
+  Desktop notifications are optional and only requested after a click.
+- Security: email HTML is cleaned with an allowlist (symfony/html-sanitizer)
+  and shown in a sandboxed frame with no scripts under its own strict
+  Content-Security-Policy; pictures from the internet stay hidden until you
+  choose to load them. Attachments always download (never open in the
+  browser) with safe file names. Sending is limited to 30 messages an hour,
+  addresses and subjects are checked so no extra mail headers can be
+  added, and folder names and message numbers are checked against what the
+  mail server lists. Mail is never stored in the database and message
+  contents are never logged.
+- Security: the dashboard now signs you out after the session lifetime
+  without activity even while a tab is open in the background; the new-mail
+  check does not count as activity.
+- Configuration: the mailbox signs in to IMAP with the SMTP login by default
+  (`MAIL_USERNAME` / `MAIL_PASSWORD`, host `imap.` + the SMTP domain, port
+  993). Override with `MAILBOX_IMAP_HOST`, `MAILBOX_IMAP_PORT`,
+  `MAILBOX_IMAP_USERNAME` and `MAILBOX_IMAP_PASSWORD`.
+- Dependencies: adds webklex/php-imap 6.2 (pure-PHP IMAP) and
+  symfony/html-sanitizer 7.4. Security updates: laravel/framework 13.46.0,
+  guzzlehttp/guzzle 8.7.0, guzzlehttp/psr7 3.6.1, league/commonmark 2.10.12
+  and nesbot/carbon 3.15.2, which clear 16 advisories published since 0.6.5;
+  `composer audit` is clean again.
+- Help Centre: new "Mailbox" article.
+
 ## 0.6.7 - 2026-12-07
 
 Schema-preserving (14 → 14).

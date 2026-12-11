@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnforceAdminIdleTimeout;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureAdminPermission;
 use App\Http\Middleware\RecordPageView;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => EnsureAdmin::class,
             'admin.permission' => EnsureAdminPermission::class,
+            'admin.idle' => EnforceAdminIdleTimeout::class,
             'record.pageview' => RecordPageView::class,
         ]);
     })

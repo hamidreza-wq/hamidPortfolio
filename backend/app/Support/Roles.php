@@ -17,6 +17,7 @@ final class Roles
         'design' => 'Change themes and fonts',
         'media' => 'Upload, edit and delete images',
         'messages' => 'Read the contact inbox and review testimonials',
+        'mailbox' => 'Read and send the site owner\'s own email (the Mailbox)',
         'insight' => 'See analytics and SEO monitoring, and connect Search Console',
         'operations' => 'Check health, run checks, install updates and review GitHub discovery',
         'backups' => 'Create, download, verify and delete backups',
@@ -28,7 +29,8 @@ final class Roles
     /** role => [label, summary, permissions] */
     public const ROLES = [
         'owner' => ['Owner', 'Everything, including managing who has access.', ['*']],
-        'administrator' => ['Administrator', 'Everything except managing users.', ['content', 'design', 'media', 'messages', 'insight', 'operations', 'backups', 'security', 'privacy']],
+        // The Mailbox is the owner's personal email, so only owners get it.
+        'administrator' => ['Administrator', 'Everything except managing users and the owner\'s Mailbox.', ['content', 'design', 'media', 'messages', 'insight', 'operations', 'backups', 'security', 'privacy']],
         'editor' => ['Editor', 'Writes and designs the site: content, pages, menus, themes, fonts and media.', ['content', 'design', 'media']],
         'seo' => ['SEO manager', 'Content and search: edits text and SEO fields, sees analytics and SEO monitoring.', ['content', 'insight']],
         'support' => ['Support', 'Answers people: the contact inbox and testimonials.', ['messages']],
@@ -49,6 +51,7 @@ final class Roles
         'admin.themes.*' => 'design', 'admin.fonts.*' => 'design',
         'admin.media.*' => 'media',
         'admin.inbox.*' => 'messages', 'admin.testimonials.*' => 'messages',
+        'admin.mailbox.*' => 'mailbox',
         'admin.analytics' => 'insight', 'admin.analytics.*' => 'insight', 'admin.platform.seo' => 'insight',
         'admin.health' => 'operations', 'admin.health.*' => 'operations', 'admin.self-test' => 'operations', 'admin.self-test.*' => 'operations', 'admin.platform.updates' => 'operations',
         'admin.platform.prepare' => 'operations', 'admin.platform.approve' => 'operations', 'admin.platform.deploy' => 'operations',

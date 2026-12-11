@@ -26,7 +26,8 @@ class HelpCentreTest extends TestCase
     public function test_every_admin_page_has_a_help_article(): void
     {
         // Pages that are not screens of their own.
-        $skip = ['admin.analytics.google.callback', 'admin.media.download', 'admin.help.index', 'admin.help.show'];
+        $skip = ['admin.analytics.google.callback', 'admin.media.download', 'admin.help.index', 'admin.help.show',
+            'admin.mailbox.poll', 'admin.mailbox.body', 'admin.mailbox.attachment'];
         $help = app(HelpCentre::class);
         $missing = collect(Route::getRoutes()->getRoutes())
             ->filter(fn ($route) => in_array('GET', $route->methods(), true) && str_starts_with((string) $route->getName(), 'admin.')

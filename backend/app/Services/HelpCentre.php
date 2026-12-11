@@ -28,6 +28,7 @@ class HelpCentre
         'content-history' => ['Content history', 'See earlier versions and restore one.', 'Your site', ['admin.revisions.index']],
         'media' => ['Media library', 'Upload, describe, find and reuse images.', 'Library', ['admin.media.index']],
         'fonts' => ['Fonts', 'Upload licensed fonts to use for headings or body text.', 'Library', ['admin.fonts.index']],
+        'mailbox' => ['Mailbox', 'Read, answer and send your own email, with new-mail alerts.', 'People', ['admin.mailbox.index', 'admin.mailbox.show', 'admin.mailbox.compose']],
         'inbox' => ['Contact inbox', 'Read, sort and note messages from the contact form.', 'People', ['admin.inbox.index']],
         'testimonials' => ['Testimonials', 'Collect, review and publish what clients say.', 'People', ['admin.testimonials.index']],
         'social-links' => ['Social links', 'List your profiles and choose where each appears.', 'People', ['admin.social.index']],
