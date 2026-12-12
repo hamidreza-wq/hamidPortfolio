@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.9 - 2026-12-12
+
+Schema-preserving (14 → 14). Dependency update: `composer.lock` changes, so
+deploy with a fresh `composer install`, not the previous release's `vendor`.
+
+- Routine dependency refresh within existing version ranges. Production:
+  laravel/tinker 3.0.2 → 3.2.0 and nikic/php-parser 5.9.0 → 5.10.0.
+  Development and test tools: laravel/pail 1.3.0, laravel/pint 1.32.3,
+  nunomaduro/collision 8.9.6, phpunit 12.5.48, filp/whoops 2.19.4,
+  sebastian/version 6.0.2. Front-end build tools: vite 7.3.8, tailwindcss and
+  @tailwindcss/vite 4.3.5, axios 1.22.0, @playwright/test 1.66.0,
+  @axe-core/playwright 4.14.1.
+- `composer audit` and `npm audit` report no known vulnerabilities before or
+  after. Major upgrades (vite 8, laravel-vite-plugin 3, concurrently 10) are
+  left for a separate change.
+
 ## 0.6.8 - 2026-12-11
 
 Schema-preserving (14 → 14). Dependency update: `composer.lock` changes, so
