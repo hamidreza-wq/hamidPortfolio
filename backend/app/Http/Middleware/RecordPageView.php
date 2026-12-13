@@ -35,6 +35,7 @@ class RecordPageView
             'portfolio.blog.index' => '/blog',
             'portfolio.blog.show' => '/blog/'.$route->parameter('postSlug'),
             'portfolio.pages.show' => '/'.$route->parameter('pageSlug'),
+            'portfolio.privacy' => '/privacy',
             default => null,
         };
 

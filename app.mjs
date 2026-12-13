@@ -89,7 +89,7 @@ function renderProjects() {
     <article class="project-card reveal is-visible" style="--card-index:${index}">
       ${openTag}
         <span class="project-art project-art--${escapeHTML(project.visual)}" aria-hidden="true">
-          ${project.image ? `<img class="project-card-image" src="${escapeHTML(safeURL(project.image.url))}" alt="">` : ""}
+          ${project.image ? `<picture class="project-card-picture">${project.image.webp ? `<source srcset="${escapeHTML(safeURL(project.image.webp))}" type="image/webp">` : ""}<img class="project-card-image" src="${escapeHTML(safeURL(project.image.url))}" alt="" loading="lazy" decoding="async"></picture>` : ""}
           <span class="art-orbit art-orbit--one"></span>
           <span class="art-orbit art-orbit--two"></span>
           <span class="art-core"></span>
@@ -336,7 +336,7 @@ function applyPortfolioData(data) {
     element.className = "content-section section-shell managed-custom-section";
     element.dataset.customSection = "";
     element.innerHTML = `<div class="section-heading"><p class="eyebrow">${escapeHTML(section.subtitle ?? "")}</p><h2>${escapeHTML(section.title ?? "")}</h2><p>${escapeHTML(section.body ?? "")}</p></div>
-      ${section.image ? `<img class="section-image" src="${escapeHTML(safeURL(section.image.url))}" alt="${escapeHTML(section.image.alt ?? "")}" loading="lazy">` : ""}
+      ${section.image ? `<img class="section-image" src="${escapeHTML(safeURL(section.image.url))}" alt="${escapeHTML(section.image.alt ?? "")}"${section.image.width && section.image.height ? ` width="${Number(section.image.width)}" height="${Number(section.image.height)}" style="height:auto"` : ""} loading="lazy" decoding="async">` : ""}
       <div class="content-items">${(section.items ?? []).map((item) => `<article class="content-item"><h3>${item.url ? `<a href="${escapeHTML(safeURL(item.url))}">${escapeHTML(item.title ?? "")}</a>` : escapeHTML(item.title ?? "")}</h3><p class="eyebrow">${escapeHTML(item.subtitle ?? "")}</p><p>${escapeHTML(item.body ?? "")}</p></article>`).join("")}</div>
       ${section.link?.url ? `<p class="section-more"><a class="button button-quiet" href="${escapeHTML(safeURL(section.link.url))}">${escapeHTML(section.link.label ?? "")} →</a></p>` : ""}`;
     sectionElements[section.key] = element;

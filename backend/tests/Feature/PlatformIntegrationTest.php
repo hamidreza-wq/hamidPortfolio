@@ -675,7 +675,7 @@ class PlatformIntegrationTest extends TestCase
         $this->mock(PublicDns::class)->shouldReceive('ipv4')->andReturn('93.184.216.34');
         Http::fake([
             'https://site.example/robots.txt' => Http::response("User-agent: *\nAllow: /\nSitemap: https://site.example/sitemap.xml"),
-            'https://site.example/sitemap.xml' => Http::response('<urlset><url><loc>https://site.example/</loc></url></urlset>'),
+            'https://site.example/sitemap.xml' => Http::response('<urlset><url><loc>https://site.example/</loc></url><url><loc>https://site.example/privacy</loc></url></urlset>'),
             'https://site.example/' => Http::response(
                 '<html><head><script type="application/ld+json">'.$schema.'</script></head><body><main><h1>Portfolio</h1></main></body></html>'
             ),
@@ -892,7 +892,7 @@ class PlatformIntegrationTest extends TestCase
         $words = implode(' ', array_fill(0, 80, 'useful'));
         Http::fake([
             'https://site.example/robots.txt' => Http::response("User-agent: *\nAllow: /\nSitemap: https://site.example/sitemap.xml"),
-            'https://site.example/sitemap.xml' => Http::response('<urlset><url><loc>https://site.example/</loc></url></urlset>'),
+            'https://site.example/sitemap.xml' => Http::response('<urlset><url><loc>https://site.example/</loc></url><url><loc>https://site.example/privacy</loc></url></urlset>'),
             'https://site.example/' => Http::response($healthy
                 ? '<html><head><title>Specific useful title</title><meta name="description" content="A meaningful original description"><link rel="canonical" href="https://site.example/"><meta property="og:title" content="Title"><meta property="og:description" content="Summary"><meta property="og:image" content="https://site.example/media/1"><meta name="viewport" content="width=device-width, initial-scale=1"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite"}</script></head><body><main><h1>Useful page</h1>'.$words.'</main></body></html>'
                 : '<html><head></head><body><main><h1>Short page</h1></main></body></html>'),

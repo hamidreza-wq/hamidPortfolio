@@ -5,7 +5,7 @@
   @include('portfolio.seo')
   <link rel="alternate" type="application/rss+xml" title="Blog — {{ $settings->name }}" href="{{ $feedUrl }}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="{{ \App\Support\PublicAsset::url('styles.css') }}">
   <style>{!! $fontCss !!}
     @include('portfolio.partials.blog-styles')
   </style>
@@ -24,7 +24,7 @@
       <ol class="blog-list" reversed>
         @foreach($posts as $post)
           <li><article class="blog-card">
-            @if($images[$post->id] ?? null)<img src="{{ $images[$post->id]['url'] }}" alt="{{ $images[$post->id]['alt'] }}" loading="lazy">@endif
+            @if($images[$post->id] ?? null)@include('portfolio.partials.picture', ['image' => $images[$post->id], 'eager' => $loop->first])@endif
             <h2><a href="{{ route('portfolio.blog.show', $post->slug) }}">{{ $post->title }}</a></h2>
             <p class="blog-meta"><time datetime="{{ $post->published_at->toAtomString() }}">{{ $post->published_at->format('j F Y') }}</time> · {{ $post->readingMinutes() }} min read</p>
             @if($post->summary)<p>{{ $post->summary }}</p>@endif

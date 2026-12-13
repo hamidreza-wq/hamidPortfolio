@@ -116,7 +116,7 @@ class AssetManagementTest extends TestCase
         $asset->refresh();
         $this->assertNotSame($oldPath, $asset->path);
         Storage::disk('public')->assertMissing($oldPath);
-        $this->assertSame(route('media.show', $asset), app(MediaLibrary::class)->publicPayload($asset->id)['url']);
+        $this->assertSame(route('media.show', $asset).'?v='.$asset->version(), app(MediaLibrary::class)->publicPayload($asset->id)['url'], 'the address changes with the file, so it can be cached');
         $this->delete('/admin/media/'.$asset->id)->assertRedirect('/admin/media');
         Storage::disk('public')->assertMissing($asset->path);
     }

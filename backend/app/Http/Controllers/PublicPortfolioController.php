@@ -15,6 +15,7 @@ use App\Services\MediaLibrary;
 use App\Services\MenuBuilder;
 use App\Services\PortfolioRenderer;
 use App\Services\PortfolioSeo;
+use App\Support\PublicAsset;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -65,9 +66,11 @@ class PublicPortfolioController extends Controller
             'favicon.svg' => 'image/svg+xml',
         ];
 
+        $fingerprinted = request()->query('v') !== null && request()->query('v') === PublicAsset::version($asset);
+
         return response(file_get_contents($path), 200, [
             'Content-Type' => $types[$asset],
-            'Cache-Control' => app()->isProduction() ? 'public, max-age=300' : 'no-store',
+            'Cache-Control' => ! app()->isProduction() ? 'no-store' : ($fingerprinted ? 'public, max-age=31536000, immutable' : 'public, max-age=300'),
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
@@ -94,8 +97,12 @@ class PublicPortfolioController extends Controller
         $script = '<script>window.portfolioPayload = '.$serialized.';'.$previewFlag.'</script>'.$marker;
         $html = str_replace($marker, $script, $html, $replacements);
         abort_unless($replacements === 1, 500, 'Portfolio integration marker is missing from index.html.');
+        $html = str_replace(['href="/styles.css"', 'src="/app.mjs"'], ['href="'.PublicAsset::url('styles.css').'"', 'src="'.PublicAsset::url('app.mjs').'"'], $html);
 
         $seo = app(PortfolioSeo::class)->metadata($settings, preview: $isPreview);
+        if (! $isPreview) {
+            $seo = app(PortfolioSeo::class)->withOverrides($seo, '/');
+        }
         $html = preg_replace('/<title>.*?<\\/title>/s', '', $html, 1);
         $html = preg_replace_callback('/<meta\\b[^>]*>/i', function (array $match) use ($settings): string {
             $tag = $match[0];

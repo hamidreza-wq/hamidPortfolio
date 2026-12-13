@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SelfTestController;
+use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\SiteEditorController;
 use App\Http\Controllers\Admin\SocialLinkController;
 use App\Http\Controllers\Admin\TestimonialController;
@@ -44,7 +45,7 @@ Route::get('/blog/{postSlug}', [PublicBlogController::class, 'show'])->where('po
 Route::get('/sitemap.xml', [ProjectDetailController::class, 'sitemap'])->name('portfolio.sitemap');
 Route::get('/robots.txt', [ProjectDetailController::class, 'robots'])->name('portfolio.robots');
 Route::get('/.well-known/security.txt', [ProjectDetailController::class, 'securityTxt'])->name('portfolio.security-txt');
-Route::view('/privacy', 'portfolio.privacy')->name('portfolio.privacy');
+Route::get('/privacy', [PublicPageController::class, 'privacy'])->middleware('record.pageview')->name('portfolio.privacy');
 Route::get('/fonts/{fontAsset}', [FontController::class, 'show'])->name('fonts.show');
 Route::get('/media/{mediaAsset}', [MediaController::class, 'show'])->name('media.show');
 Route::post('/contact', [PublicContactController::class, 'store'])
@@ -79,6 +80,18 @@ Route::middleware(['auth', 'auth.session', 'admin', 'admin.idle', 'admin.permiss
     Route::get('/updates', [PlatformController::class, 'updates'])->name('platform.updates');
     Route::get('/github-projects', [PlatformController::class, 'github'])->name('platform.github');
     Route::get('/seo-monitor', [PlatformController::class, 'seo'])->name('platform.seo');
+    Route::get('/seo', [SeoController::class, 'index'])->name('seo.index');
+    Route::post('/seo/refresh', [SeoController::class, 'refresh'])->middleware('throttle:10,1')->name('seo.refresh');
+    Route::get('/seo/page', [SeoController::class, 'edit'])->name('seo.edit');
+    Route::put('/seo/page', [SeoController::class, 'update'])->name('seo.update');
+    Route::put('/seo/bulk', [SeoController::class, 'bulk'])->name('seo.bulk');
+    Route::get('/seo/images', [SeoController::class, 'images'])->name('seo.images');
+    Route::put('/seo/images', [SeoController::class, 'updateImages'])->name('seo.images.update');
+    Route::get('/seo/redirects', [SeoController::class, 'redirects'])->name('seo.redirects');
+    Route::post('/seo/redirects', [SeoController::class, 'storeRedirect'])->name('seo.redirects.store');
+    Route::delete('/seo/redirects/{seoRedirect}', [SeoController::class, 'destroyRedirect'])->name('seo.redirects.destroy');
+    Route::get('/seo/indexing', [SeoController::class, 'indexing'])->name('seo.indexing');
+    Route::get('/seo/export', [SeoController::class, 'export'])->middleware('throttle:10,1')->name('seo.export');
     Route::get('/notifications', [PlatformController::class, 'notifications'])->name('platform.notifications');
     Route::get('/help', [HelpController::class, 'index'])->name('help.index');
     Route::get('/help/{topic}', [HelpController::class, 'show'])->where('topic', '[a-z]+(?:-[a-z]+)*')->name('help.show');

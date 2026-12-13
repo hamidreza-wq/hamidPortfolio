@@ -80,7 +80,8 @@ class SeoMonitor
                 $listed = [...$paths,
                     ...Page::live()->where('noindex', false)->pluck('slug')->map(fn ($slug) => '/'.$slug)->all(),
                     ...($posts->isNotEmpty() ? ['/blog'] : []), ...$posts->map(fn ($slug) => '/blog/'.$slug)->all()];
-                $expected = $settings->indexing_enabled && ! $settings->maintenance_mode ? array_map(fn ($path) => $origin.$path, $listed) : [];
+                $listed = array_diff([...$listed, '/privacy'], app(\App\Services\PortfolioSeo::class)->excludedPaths($settings));
+                $expected = $settings->indexing_enabled && ! $settings->maintenance_mode ? array_map(fn ($path) => $origin.$path, array_values($listed)) : [];
                 if (array_diff($expected, $locations) || array_diff($locations, $expected)) {
                     $this->add($findings, $path, 'sitemap-content', 'high', 'Sitemap URLs do not match the current indexable published pages. Check draft exclusion, deleted pages and canonical origins.');
                 }

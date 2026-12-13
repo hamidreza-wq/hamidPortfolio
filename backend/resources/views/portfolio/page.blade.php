@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   @include('portfolio.seo')
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="{{ \App\Support\PublicAsset::url('styles.css') }}">
   <style>{!! $fontCss !!}
     .custom-page-body{max-width:760px;color:var(--text-body);font-size:15px;line-height:1.8}
     .custom-page-body h2{margin:38px 0 10px;font-family:var(--heading);font-size:clamp(22px,3vw,30px);letter-spacing:-.03em;color:var(--ink)}
@@ -22,7 +22,7 @@
   <main class="section project-detail">
     <h1>{{ $page->title }}</h1>
     @if($page->summary)<p class="dialog-description">{{ $page->summary }}</p>@endif
-    @if($image)<img class="project-featured-image" src="{{ $image['url'] }}" alt="{{ $image['alt'] }}">@endif
+    @if($image)@include('portfolio.partials.picture', ['image' => $image, 'class' => 'project-featured-image', 'eager' => true])@endif
     <div class="custom-page-body">{!! $html !!}</div>
   </main>
   @include('portfolio.partials.site-footer')

@@ -54,6 +54,8 @@ final class Roles
         'admin.media.*' => 'media',
         'admin.inbox.*' => 'messages', 'admin.testimonials.*' => 'messages',
         'admin.mailbox.*' => 'mailbox',
+        // SEO settings are content edits (titles, descriptions, alt text, redirects).
+        'admin.seo.*' => 'content',
         'admin.analytics' => 'insight', 'admin.analytics.*' => 'insight', 'admin.platform.seo' => 'insight',
         'admin.health' => 'operations', 'admin.health.*' => 'operations', 'admin.self-test' => 'operations', 'admin.self-test.*' => 'operations', 'admin.platform.updates' => 'operations',
         'admin.platform.prepare' => 'operations', 'admin.platform.approve' => 'operations', 'admin.platform.deploy' => 'operations',

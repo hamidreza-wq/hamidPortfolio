@@ -5,7 +5,7 @@
   @include('portfolio.seo')
   <link rel="alternate" type="application/rss+xml" title="Blog — {{ $settings->name }}" href="{{ $feedUrl }}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="{{ \App\Support\PublicAsset::url('styles.css') }}">
   <style>{!! $fontCss !!}
     @include('portfolio.partials.blog-styles')
   </style>
@@ -22,7 +22,7 @@
       </p>
       @if($post->tagList())<ul class="blog-tags" aria-label="Tags">@foreach($post->tagList() as $tag)<li><a href="{{ route('portfolio.blog.index', ['tag' => \App\Models\Post::tagSlug($tag)]) }}">{{ $tag }}</a></li>@endforeach</ul>@endif
       @if($post->summary)<p class="dialog-description">{{ $post->summary }}</p>@endif
-      @if($image)<img class="project-featured-image" src="{{ $image['url'] }}" alt="{{ $image['alt'] }}">@endif
+      @if($image)@include('portfolio.partials.picture', ['image' => $image, 'class' => 'project-featured-image', 'eager' => true])@endif
       <div class="custom-page-body">{!! $html !!}</div>
     </article>
     @if($related->isNotEmpty())

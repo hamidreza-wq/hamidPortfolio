@@ -33,6 +33,7 @@ class HelpCentre
         'testimonials' => ['Testimonials', 'Collect, review and publish what clients say.', 'People', ['admin.testimonials.index']],
         'social-links' => ['Social links', 'List your profiles and choose where each appears.', 'People', ['admin.social.index']],
         'analytics' => ['Analytics', 'Visits, popular pages and Google Search Console results.', 'Insight', ['admin.analytics']],
+        'seo-manager' => ['SEO', 'Titles, descriptions, sharing, alt text, redirects and the sitemap for every page.', 'Insight', ['admin.seo.index', 'admin.seo.edit', 'admin.seo.images', 'admin.seo.redirects', 'admin.seo.indexing', 'admin.seo.export']],
         'seo' => ['SEO monitoring', 'Technical checks that help search engines read your site.', 'Insight', ['admin.platform.seo']],
         'health' => ['Health', 'Whether the site, server and background jobs are working.', 'Running the site', ['admin.health']],
         'self-test' => ['Self-test', 'Check every page, link, form and upload still works, with fixes for anything broken.', 'Running the site', ['admin.self-test']],

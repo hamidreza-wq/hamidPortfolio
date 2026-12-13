@@ -8,6 +8,7 @@ use App\Models\MediaAsset;
 use App\Services\AssetStorage;
 use App\Services\AssetUpload;
 use App\Services\AssetUsage;
+use App\Services\MediaLibrary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -182,15 +183,19 @@ class MediaController extends Controller
         return redirect()->route('admin.media.index')->with('status', 'Unused media file removed.');
     }
 
-    public function show(MediaAsset $mediaAsset)
+    public function show(Request $request, MediaAsset $mediaAsset)
     {
         abort_unless(in_array($mediaAsset->mime_type, ['image/jpeg', 'image/png', 'image/webp'], true)
             && Storage::disk($mediaAsset->disk)->exists($mediaAsset->path), 404);
+        // A fingerprinted address never changes content, so it can be kept for a year.
+        // The bare /media/{id} (used in page text) is revalidated after five minutes.
+        $headers = ['X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => $request->query('v') === $mediaAsset->version() ? 'public, max-age=31536000, immutable' : 'public, max-age=300'];
+        if ($request->query('format') === 'webp' && ($webp = app(MediaLibrary::class)->webpPath($mediaAsset))) {
+            return Storage::disk($mediaAsset->disk)->response($webp, null, ['Content-Type' => 'image/webp', ...$headers]);
+        }
 
-        return Storage::disk($mediaAsset->disk)->response($mediaAsset->path, null, [
-            'Content-Type' => $mediaAsset->mime_type, 'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'public, max-age=0, must-revalidate',
-        ]);
+        return Storage::disk($mediaAsset->disk)->response($mediaAsset->path, null, ['Content-Type' => $mediaAsset->mime_type, ...$headers]);
     }
 
     private function rules(bool $required): array
