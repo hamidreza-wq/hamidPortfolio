@@ -32,7 +32,22 @@ class PublicPortfolioController extends Controller
 
     public function previewPayloadForAdmin(): array
     {
-        return $this->payload(PortfolioSetting::query()->findOrFail(1), true);
+        $payload = $this->payload(PortfolioSetting::query()->findOrFail(1), true);
+
+        // The admin live preview matches projects by repository name, so it gets every
+        // name back; the public payload only carries names of public repositories.
+        $repositories = Project::query()->pluck('repository_url', 'slug');
+        $payload['projects'] = array_map(fn (array $project) => [
+            ...$project,
+            'repo' => $this->repositoryName($repositories[$project['slug']] ?? null),
+        ], $payload['projects']);
+
+        return $payload;
+    }
+
+    private function repositoryName(?string $url): string
+    {
+        return basename(parse_url((string) $url, PHP_URL_PATH) ?: '');
     }
 
     public function asset(string $asset): Response
@@ -128,7 +143,8 @@ class PublicPortfolioController extends Controller
                 'gallery' => collect($project->gallery_media_ids ?? [])->map(fn ($id) => app(MediaLibrary::class)->publicPayload($id))->filter()->values()->all(),
                 'category' => $project->category,
                 'categoryLabel' => $project->category_label,
-                'repo' => basename(parse_url($project->repository_url, PHP_URL_PATH) ?: ''),
+                // A private repository's name stays out of the page source.
+                'repo' => $project->repository_is_public ? $this->repositoryName($project->repository_url) : null,
                 'sourcePublic' => $project->repository_is_public,
                 'repositoryUrl' => $project->repository_is_public ? $project->repository_url : null,
                 'sortOrder' => $project->sort_order,

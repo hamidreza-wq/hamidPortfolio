@@ -35,7 +35,9 @@ class ProjectLinksTest extends TestCase
         $project = Project::where('slug', $slug)->firstOrFail();
         $this->assertSame($url, $project->repository_url);
         $this->assertFalse($project->repository_is_public);
-        $this->get('/')->assertOk()->assertSee('Private source code')->assertDontSee($url, false);
+        $this->get('/')->assertOk()->assertSee('Private source code')->assertDontSee($url, false)
+            ->assertDontSee('"repo":'.json_encode($repo), false);
+        $this->get('/portfolio-data.mjs')->assertOk()->assertDontSee('"'.$repo.'"', false);
         $this->get('/projects/'.$slug)->assertOk()->assertSee('Private source code')->assertDontSee($url, false);
         $admin = User::factory()->create(['is_admin' => true]);
         $this->actingAs($admin)->get('/admin/projects')->assertOk()->assertSee($url, false)
@@ -45,6 +47,7 @@ class ProjectLinksTest extends TestCase
     public function test_public_source_and_only_verified_demo_links_are_presented(): void
     {
         $project = Project::where('slug', 'office-converters')->firstOrFail();
+        $this->get('/')->assertSee('"repo":"officeConverters"', false);
         $this->get('/projects/'.$project->slug)->assertOk()->assertSee('href="'.$project->repository_url.'"', false);
         $project->update(['live_url' => 'https://demo.example.test/', 'live_url_verified' => false]);
         $this->get('/')->assertDontSee('https://demo.example.test/', false);

@@ -11,7 +11,7 @@ export const projects = [
     name: "OnePrayer",
     category: "mobile",
     categoryLabel: "MOBILE + WEB / EARLY BUILD",
-    repo: "Bible",
+    slug: "oneprayer",
     sourcePublic: false,
     description:
       "An early devotional product with a React web shell, Laravel API, and an Expo mobile app scaffold.",
@@ -50,7 +50,7 @@ export const projects = [
     name: "Home Ledger",
     category: "web",
     categoryLabel: "WEB APPLICATION",
-    repo: "myAccountingHome",
+    slug: "home-ledger",
     sourcePublic: false,
     description:
       "A family-finance application for recording GBP income, expenses, transfers, and budgets.",
@@ -69,7 +69,7 @@ export const projects = [
     name: "Interpreters Hub",
     category: "web",
     categoryLabel: "WEB PLATFORM",
-    repo: "interpurting-laravel",
+    slug: "interpreters-hub",
     sourcePublic: false,
     description:
       "A language platform with a public React site, Laravel content dashboard, and community discussion space.",
@@ -88,7 +88,7 @@ export const projects = [
     name: "BetweenWords",
     category: "web",
     categoryLabel: "BILINGUAL WEB PLATFORM",
-    repo: "meisaPortfolio",
+    slug: "betweenwords",
     sourcePublic: false,
     description:
       "A Farsi–English community interpreting website with a content-management dashboard.",
