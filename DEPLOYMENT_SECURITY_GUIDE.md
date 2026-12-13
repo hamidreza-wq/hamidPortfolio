@@ -69,9 +69,9 @@ php artisan route:cache && php artisan event:cache   # recommended (not yet in t
 
 ## SSL and DNS (hPanel → Domains → DNS / SSL)
 
-Current state: Let's Encrypt certificate (auto-renew), SPF present, DMARC `p=none`, no CAA, no DNSSEC.
+Current state (13 Dec 2026): Let's Encrypt certificate (auto-renew); SPF and DKIM through Hostinger; CAA `0 issue "letsencrypt.org"` and `0 iodef "mailto:hamid@hamidbayat.co.uk"` added; DMARC `p=none; rua=mailto:hamid@hamidbayat.co.uk; fo=1` (reporting stage); no DNSSEC.
 
-These steps are **not done**. They need the owner's decision:
+Steps 1 and the first half of 2 are done. Still to do: tighten DMARC after the reporting period. DNSSEC is not offered on Hostinger's nameservers (the hPanel DNSSEC tab is only for zones signed by an external DNS provider), so step 3 needs a DNS provider move first.
 
 1. **CAA.** Add `CAA 0 issue "letsencrypt.org"` on `@`. Check with Hostinger first whether its SSL issuer for this plan is only Let's Encrypt. If it uses others (for example Sectigo or Google Trust Services), add a line for each, or renewals will fail. Optional: `CAA 0 iodef "mailto:<owner address>"`.
 2. **DMARC.** Watch reports first: `v=DMARC1; p=none; rua=mailto:<owner address>`. After 2–4 weeks with only Hostinger senders passing, change it to `p=quarantine`, then `p=reject`. If another service sends mail as `@hamidbayat.co.uk`, add it to SPF first.

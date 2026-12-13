@@ -1,6 +1,6 @@
 # Security checklist: hamidbayat.co.uk (13 December 2026)
 
-Status: **PASS**, **FAIL**, **BLOCKED** (needs access or approval), **N/A**, or **PENDING DEPLOY** (fixed and tested in 0.6.11, not live yet).
+Status: **PASS**, **FAIL**, **BLOCKED** (needs access or approval), **N/A**, or **PASS (0.6.11)** (fixed and tested in 0.6.11, not live yet).
 
 ## Transport and headers
 | Check | Status |
@@ -22,10 +22,10 @@ Status: **PASS**, **FAIL**, **BLOCKED** (needs access or approval), **N/A**, or 
 | Check | Status |
 |---|---|
 | SPF | PASS |
-| DMARC enforcing (`quarantine` or `reject`) | BLOCKED (currently `p=none`) |
-| CAA | BLOCKED (none) |
-| DNSSEC | BLOCKED (off) |
-| security.txt | PENDING DEPLOY |
+| DMARC enforcing (`quarantine` or `reject`) | IN PROGRESS (`p=none` with reports since 13 Dec 2026; tighten after 2–4 weeks) |
+| CAA | PASS (`letsencrypt.org` + iodef, 13 Dec 2026) |
+| DNSSEC | ACCEPTED RISK (owner's decision 13 Dec 2026: Hostinger nameservers don't sign zones; not worth a DNS provider move) |
+| security.txt | PASS (live in 0.6.11) |
 | robots.txt and sitemap.xml (no admin or drafts) | PASS |
 
 ## Exposure
@@ -44,15 +44,15 @@ Status: **PASS**, **FAIL**, **BLOCKED** (needs access or approval), **N/A**, or 
 | XSS (Blade, Markdown, JSON-LD, front-end JS) | PASS |
 | CSRF | PASS |
 | Login rate limiting per IP | PASS |
-| Login rate limiting per account | PENDING DEPLOY |
-| Two-factor brute-force lock | PENDING DEPLOY |
+| Login rate limiting per account | PASS (0.6.11) |
+| Two-factor brute-force lock | PASS (0.6.11) |
 | Session fixation and logout | PASS |
 | Password hashing (bcrypt) | PASS |
-| Password policy with breach check | PENDING DEPLOY |
+| Password policy with breach check | PASS (0.6.11) |
 | Password reset | N/A (no self-service reset; invite links and CLI only) |
 | Role enforcement on every admin route, deny by default | PASS |
-| Live preview role check | PENDING DEPLOY |
-| Dashboard activity scoped by role | PENDING DEPLOY |
+| Live preview role check | PASS (0.6.11) |
+| Dashboard activity scoped by role | PASS (0.6.11) |
 | IDOR | PASS |
 | Mass assignment | PASS |
 | Open redirects | PASS |
@@ -60,9 +60,9 @@ Status: **PASS**, **FAIL**, **BLOCKED** (needs access or approval), **N/A**, or 
 | Path traversal (backups, mailbox, media) | PASS |
 | SSRF | PASS |
 | Command execution | PASS (none in `app/`) |
-| Mail header injection | PASS (Symfony Mime), plus PENDING DEPLOY input rule |
+| Mail header injection | PASS (Symfony Mime), plus PASS (0.6.11) input rule |
 | Public form spam (honeypot, timing token, per-IP and per-email limits) | PASS |
-| Public form site-wide cap | PENDING DEPLOY |
+| Public form site-wide cap | PASS (0.6.11) |
 | Sensitive data in logs | PASS |
 
 ## Dependencies
@@ -83,6 +83,6 @@ Status: **PASS**, **FAIL**, **BLOCKED** (needs access or approval), **N/A**, or 
 | Route and event cache | FAIL (performance only; recommended) |
 
 ## Outstanding actions
-1. Approve and deploy 0.6.11, then re-check the live site (`DEPLOYMENT_SECURITY_GUIDE.md`, "After deploying 0.6.11").
-2. Decide on DMARC, CAA and DNSSEC.
+1. Done 13 Dec 2026: 0.6.11 deployed and re-checked live (PR #40 merged).
+2. Around 10 Jan 2027, read the DMARC reports and change `p=none` to `p=quarantine`.
 3. Optional: a staging restore drill; a two-factor step-up for backup download; add `route:cache` and `event:cache` to the deploy script.
