@@ -53,7 +53,7 @@ class DashboardController extends Controller
             'settings' => $settings,
             'seoIssues' => $seoIssues,
             'recentMessages' => ContactMessage::latest()->limit(5)->get(),
-            'activity' => $this->groupedActivity(),
+            'activity' => $this->groupedActivity(scopeTo: auth()->user()->hasPermission('security') ? null : auth()->id()),
         ]);
     }
 
@@ -63,10 +63,14 @@ class DashboardController extends Controller
      *
      * @return Collection<int, array{item: AuditLog, count: int}>
      */
-    private function groupedActivity(int $groups = 8)
+    private function groupedActivity(int $groups = 8, ?int $scopeTo = null)
     {
         $grouped = collect();
-        foreach (AuditLog::with('user')->latest()->latest('id')->limit(60)->get() as $item) {
+        // Roles without the security permission see only their own actions;
+        // the full cross-user log belongs to the Security page.
+        $items = AuditLog::with('user')->when($scopeTo !== null, fn ($query) => $query->where('user_id', $scopeTo))
+            ->latest()->latest('id')->limit(60)->get();
+        foreach ($items as $item) {
             $last = $grouped->last();
             if ($last && $last['item']->action === $item->action && $last['item']->user_id === $item->user_id) {
                 $grouped->put($grouped->count() - 1, ['item' => $last['item'], 'count' => $last['count'] + 1]);

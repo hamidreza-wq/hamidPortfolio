@@ -48,6 +48,8 @@ final class Roles
     public const ROUTES = [
         'admin.site-editor.*' => 'content', 'admin.projects.*' => 'content', 'admin.sections.*' => 'content',
         'admin.pages.*' => 'content', 'admin.posts.*' => 'content', 'admin.menus.*' => 'content', 'admin.revisions.*' => 'content', 'admin.social.*' => 'content',
+        // The live preview shows drafts and private repository names (0.6.11).
+        'portfolio.preview' => 'content',
         'admin.themes.*' => 'design', 'admin.fonts.*' => 'design',
         'admin.media.*' => 'media',
         'admin.inbox.*' => 'messages', 'admin.testimonials.*' => 'messages',

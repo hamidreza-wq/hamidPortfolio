@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -44,6 +45,16 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultSimpleView('admin.partials.pagination-simple');
 
         Event::listen(CommandStarting::class, [DestructiveDatabaseGuard::class, 'handle']);
+
+        // Admin passwords: at least 12 characters; in production also refused
+        // when they appear in a known breach (Have I Been Pwned range API, which
+        // only ever receives the first five characters of the SHA-1 hash).
+        Password::defaults(fn () => $this->app->isProduction() ? Password::min(12)->uncompromised() : Password::min(12));
+
+        // Site-wide caps on the public forms, on top of the per-IP route
+        // throttles, so spam spread across many addresses is still bounded.
+        RateLimiter::for('contact-global', fn () => Limit::perHour((int) config('portfolio.contact_global_per_hour', 30))->by('contact-global'));
+        RateLimiter::for('testimonial-global', fn () => Limit::perHour((int) config('portfolio.testimonial_global_per_hour', 20))->by('testimonial-global'));
 
         // One gate per role permission, for @can('content') and friends in views.
         foreach (array_keys(Roles::PERMISSIONS) as $permission) {

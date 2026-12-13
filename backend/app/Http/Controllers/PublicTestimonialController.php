@@ -34,10 +34,10 @@ class PublicTestimonialController extends Controller
             return redirect()->route('testimonials.create');
         }
         $validator = Validator::make($request->all(), [
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:120', 'not_regex:/[\r\n]/'],
             'email' => ['required', 'email', 'max:255'],
-            'role' => ['nullable', 'string', 'max:120'],
-            'company' => ['nullable', 'string', 'max:120'],
+            'role' => ['nullable', 'string', 'max:120', 'not_regex:/[\r\n]/'],
+            'company' => ['nullable', 'string', 'max:120', 'not_regex:/[\r\n]/'],
             'quote' => ['required', 'string', 'min:20', 'max:1500'],
             'rating' => ['nullable', 'integer', 'between:1,5'],
             'consent' => ['accepted'],

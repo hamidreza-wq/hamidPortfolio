@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.6.11 - 2026-12-13
+
+Schema-preserving (14 → 14). `composer.lock` is unchanged, so the previous
+release's `vendor` can be reused. Security audit fixes; see
+`SECURITY_AUDIT_REPORT.md`.
+
+- The admin live preview (`/preview`) now needs the `content` permission and
+  follows the idle timeout. Before, any signed-in role (Support, for example)
+  could open it and see drafts and private repository names.
+- The dashboard's "Recent changes" shows other people's actions only to roles
+  with the `security` permission; others see their own.
+- Sign-in: failed passwords are also capped per account (50 an hour, from any
+  address), and 10 wrong two-factor codes in a row end the pending sign-in for
+  15 minutes. The login password field has a maximum length.
+- Admin passwords use `Password::defaults()`: 12 characters, and in production
+  passwords found in known breaches are refused (Have I Been Pwned range API).
+- Contact and testimonial forms refuse line breaks in single-line fields
+  (name, subject, role, company), and have a site-wide hourly cap
+  (`CONTACT_GLOBAL_PER_HOUR`, default 30; `TESTIMONIAL_GLOBAL_PER_HOUR`, 20).
+- New `/.well-known/security.txt` (RFC 9116), from `SECURITY_CONTACT` or
+  `CONTACT_RECIPIENT`.
+- Backup names with a trailing newline no longer match the name pattern.
+- Regression tests: `tests/Feature/SecurityAuditRegressionTest.php`.
+
 ## 0.6.10 - 2026-12-13
 
 Schema-preserving (14 → 14). `composer.lock` is unchanged, so the previous

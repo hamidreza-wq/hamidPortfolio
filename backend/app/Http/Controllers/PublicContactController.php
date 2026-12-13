@@ -20,9 +20,9 @@ class PublicContactController extends Controller
     public function store(Request $request, ContactSubmissionGuard $guard): RedirectResponse
     {
         $validator = Validator::make($request->all(), [
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:120', 'not_regex:/[\r\n]/'],
             'email' => ['required', 'email', 'max:255'],
-            'subject' => ['required', 'string', 'max:150'],
+            'subject' => ['required', 'string', 'max:150', 'not_regex:/[\r\n]/'],
             'message' => ['required', 'string', 'max:5000'],
             'website' => ['nullable', 'string', 'max:0'],
             'submission_token' => ['required', 'string', 'max:2048'],
