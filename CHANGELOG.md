@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.7.0) - SEO
+## 0.7.0 - 2026-12-13 - SEO
 
 Schema-changing (14 → 15): new `seo_overrides` and `seo_redirects` tables, so
 deploy with migrations (manual SSH release). `composer.lock` is unchanged.
