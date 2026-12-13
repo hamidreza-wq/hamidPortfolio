@@ -29,7 +29,7 @@ class ProjectDetailController extends Controller
         if ($settings->maintenance_mode) {
             return response()->view('maintenance', [], 503)->header('X-Robots-Tag', 'noindex, nofollow');
         }
-        $seo = app(PortfolioSeo::class)->metadata($settings, $project);
+        $seo = app(PortfolioSeo::class)->withOverrides(app(PortfolioSeo::class)->metadata($settings, $project), '/projects/'.$project->slug);
 
         return response()->view('portfolio.project', [
             'project' => $project,
@@ -52,13 +52,20 @@ class ProjectDetailController extends Controller
             ? Project::query()->where('is_published', true)->orderBy('id')->get()
             : collect();
 
+        $excluded = app(PortfolioSeo::class)->excludedPaths($settings);
+        $keep = fn (string $path) => ! in_array($path, $excluded, true);
+        $projects = $projects->filter(fn (Project $project) => $keep('/projects/'.$project->slug))->values();
+
         return response()->view('portfolio.sitemap', [
             'settings' => $settings,
+            'includeHome' => $keep('/'),
+            'includePrivacy' => $keep('/privacy'),
+            'includeBlog' => $keep('/blog'),
             'projects' => $projects,
             'pages' => $settings->indexing_enabled && ! $settings->maintenance_mode
-                ? Page::live()->where('noindex', false)->orderBy('id')->get() : collect(),
+                ? Page::live()->where('noindex', false)->orderBy('id')->get()->filter(fn (Page $page) => $keep('/'.$page->slug)) : collect(),
             'posts' => $settings->indexing_enabled && ! $settings->maintenance_mode
-                ? Post::live()->where('noindex', false)->latest('published_at')->get() : collect(),
+                ? Post::live()->where('noindex', false)->latest('published_at')->get()->filter(fn (Post $post) => $keep('/blog/'.$post->slug)) : collect(),
             'baseUrl' => app(PortfolioSeo::class)->baseUrl($settings),
             // The home page shows sections, projects and the latest posts, so it changes whenever any of them do.
             'homeModified' => collect([
@@ -77,7 +84,9 @@ class ProjectDetailController extends Controller
         if (! $settings->indexing_enabled || $settings->maintenance_mode) {
             $body .= "Disallow: /\n";
         } else {
-            $body .= "Allow: /\nDisallow: /admin\nDisallow: /preview\n";
+            // Private areas are listed so well-behaved crawlers skip them; they also answer
+            // with "noindex" (X-Robots-Tag), so they stay out of results if linked elsewhere.
+            $body .= "Allow: /\nDisallow: /admin\nDisallow: /preview\nDisallow: /testimonials/new\n";
         }
         $body .= 'Sitemap: '.app(PortfolioSeo::class)->baseUrl($settings)."/sitemap.xml\n";
 

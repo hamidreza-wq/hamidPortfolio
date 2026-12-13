@@ -45,9 +45,10 @@ class ContentSeoTest extends TestCase
             ->assertHeader('X-Robots-Tag', 'index, follow');
         preg_match('/<script\\b[^>]*type="application\\/ld\\+json"[^>]*>(.*?)<\\/script>/s', $response->getContent(), $matches);
         $schema = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
-        $this->assertSame('CreativeWork', $schema['@type']);
-        $this->assertSame($project->name, $schema['name']);
-        $this->assertSame('https://portfolio.example/projects/'.$project->slug, $schema['url']);
+        $work = collect($schema['@graph'])->firstWhere('@type', 'CreativeWork');
+        $this->assertSame($project->name, $work['name']);
+        $this->assertSame('https://portfolio.example/projects/'.$project->slug, $work['url']);
+        $this->assertSame(['WebSite', 'Person', 'WebPage', 'CreativeWork', 'BreadcrumbList'], array_column($schema['@graph'], '@type'));
         $this->assertStringNotContainsString('<script>alert(1)</script>', $response->getContent());
     }
 
@@ -111,10 +112,15 @@ class ContentSeoTest extends TestCase
         $xpath = new \DOMXPath($this->document($response->getContent()));
         $schema = json_decode($xpath->query('//script[@type="application/ld+json"]')->item(0)->textContent, true, 512, JSON_THROW_ON_ERROR);
         $canonical = 'https://portfolio.example/projects/'.$project->slug;
+        $nodes = collect($schema['@graph']);
+        $page = $nodes->firstWhere('@type', 'WebPage');
+        $schema = $nodes->firstWhere('@type', 'CreativeWork');
         $this->assertSame($canonical.'#project', $schema['@id']);
         $this->assertSame($project->name, $schema['name']);
         $this->assertSame($canonical, $schema['mainEntityOfPage']['@id']);
-        $breadcrumbs = $schema['mainEntityOfPage']['breadcrumb'];
+        $this->assertSame($canonical.'#project', $page['mainEntity']['@id']);
+        $breadcrumbs = $nodes->firstWhere('@type', 'BreadcrumbList');
+        $this->assertSame($canonical.'#breadcrumb', $page['breadcrumb']['@id']);
         $this->assertSame('BreadcrumbList', $breadcrumbs['@type']);
         $this->assertSame([1, 2], array_column($breadcrumbs['itemListElement'], 'position'));
         $this->assertSame(['https://portfolio.example/', $canonical], array_column($breadcrumbs['itemListElement'], 'item'));
@@ -347,7 +353,7 @@ class ContentSeoTest extends TestCase
         $project->update(['media_asset_id' => $media->id, 'gallery_media_ids' => [$media->id], 'is_featured' => true, 'status' => 'Verified release']);
         $this->get('/projects/'.$project->slug)->assertOk()
             ->assertSee('alt="Verified screenshot"', false)
-            ->assertSee('property="og:image" content="http://localhost/media/'.$media->id.'"', false)
+            ->assertSee('property="og:image" content="http://localhost/media/'.$media->id.'?v='.$media->version().'"', false)
             ->assertSee('Featured')->assertSee('Verified release');
         $this->get('/')->assertOk()->assertSee('"featured":true', false)->assertSee('"gallery":[', false);
     }

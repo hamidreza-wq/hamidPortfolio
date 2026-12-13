@@ -542,6 +542,8 @@ a.project-open { color: inherit; text-decoration: none; }
 @media (max-width: 640px) { .project-card-actions { padding: 0 18px 18px; } }
 .project-card-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
 .project-card-image ~ .art-caption, .project-card-image ~ .art-index { z-index: 2; }
+.project-card-picture { position: absolute; inset: 0; z-index: 1; }
+.project-card-picture ~ .art-caption, .project-card-picture ~ .art-index { z-index: 2; }
 .project-featured-image, .section-image { display: block; width: 100%; max-height: 580px; object-fit: contain; border-radius: var(--card-radius,12px); margin: 28px 0; }
 .project-gallery { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 20px; margin: 28px 0; }
 .project-gallery img { width: 100%; height: auto; border-radius: var(--card-radius,12px); }

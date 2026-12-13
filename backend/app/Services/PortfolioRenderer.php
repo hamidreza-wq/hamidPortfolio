@@ -133,7 +133,14 @@ class PortfolioRenderer
                         $image->setAttribute('data-section-image', '');
                         $image->setAttribute('src', $section['image']['url']);
                         $image->setAttribute('alt', $section['image']['alt']);
+                        if (! empty($section['image']['width']) && ! empty($section['image']['height'])) {
+                            // Reserves the image's space before it loads (no layout shift).
+                            $image->setAttribute('width', (string) $section['image']['width']);
+                            $image->setAttribute('height', (string) $section['image']['height']);
+                            $image->setAttribute('style', 'height:auto');
+                        }
                         $image->setAttribute('loading', 'lazy');
+                        $image->setAttribute('decoding', 'async');
                         $element->appendChild($image);
                     }
                     $main->appendChild($element);

@@ -1,15 +1,11 @@
-@php($owner = \App\Models\PortfolioSetting::find(1))
 <!doctype html>
 <html lang="{{ $owner?->language ?: 'en' }}"{!! app(\App\Services\PortfolioRenderer::class)->themeAttributes() !!}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="index,follow">
-  <title>Privacy notice · Hamid Reza Bayat</title>
-  <meta name="description" content="How this site handles analytics, first-party pageview counts, testimonials and contact messages, and the rights you have over your data.">
-  <link rel="canonical" href="{{ rtrim($owner?->canonical_url ?: config('app.url'), '/') }}/privacy">
+  @include('portfolio.seo')
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="{{ \App\Support\PublicAsset::url('styles.css') }}">
 </head>
 <body>
   @include('portfolio.partials.site-header', ['settings' => $owner])

@@ -135,6 +135,9 @@
     @if($canOpen('admin.revisions.index'))
     <a class="nav-link {{ request()->routeIs('admin.revisions.*') ? 'active' : '' }}" href="{{ route('admin.revisions.index') }}"><span class="nav-icon">↶</span>Content history</a>
     @endif
+    @if($canOpen('admin.seo.index'))
+    <a class="nav-link {{ request()->routeIs('admin.seo.*') ? 'active' : '' }}" href="{{ route('admin.seo.index') }}"><span class="nav-icon">⌕</span>SEO</a>
+    @endif
     @if($canOpen('admin.themes.index') || $canOpen('admin.media.index') || $canOpen('admin.fonts.index') || $canOpen('admin.menus.index') || $canOpen('admin.social.index') || $canOpen('admin.testimonials.index') || $canOpen('admin.inbox.index'))
     <p class="nav-label">LIBRARY</p>
     @endif

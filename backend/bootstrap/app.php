@@ -5,9 +5,12 @@ use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureAdminPermission;
 use App\Http\Middleware\RecordPageView;
 use App\Http\Middleware\SecurityHeaders;
+use App\Services\Seo\SeoRedirects;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,5 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Redirects from SEO > Redirects. Only an address that would otherwise be
+        // "not found" is redirected, so a rule can never hide a live page.
+        $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
+            return SeoRedirects::respond($request);
+        });
     })->create();

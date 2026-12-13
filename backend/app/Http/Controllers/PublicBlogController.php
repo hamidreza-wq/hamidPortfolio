@@ -41,22 +41,52 @@ class PublicBlogController extends Controller
         $base = app(PortfolioSeo::class)->baseUrl($settings);
         $seo = app(PortfolioSeo::class)->metadata($settings);
         $canonical = $base.'/blog'.($tag ? '?tag='.$tagSlug : '').($page > 1 ? ($tag ? '&' : '?').'page='.$page : '');
-        $title = ($tag ? $tag.' — ' : '').'Blog — '.$settings->name;
-        $topics = collect($posts->getCollection())->flatMap(fn (Post $post) => $post->tagList())->unique()->take(4)->values();
+        $title = $tag ? $tag.' posts — '.$settings->name : 'Blog — '.$settings->name.($settings->professional_title ? ', '.$settings->professional_title : '');
+        if (mb_strlen($title) > 60) {
+            $title = ($tag ? $tag.' — ' : '').'Blog — '.$settings->name;
+        }
+        $topics = Post::live()->latest('published_at')->limit(10)->get()->flatMap(fn (Post $post) => $post->tagList())->countBy()->sortDesc()->keys()->take(4)->values();
+        $who = $settings->name.($settings->professional_title ? ', '.$settings->professional_title : '').($settings->locationLabel() ? ' in '.($settings->location_locality ?: $settings->locationLabel()) : '');
         $description = $tag
-            ? "Posts about {$tag} by {$settings->name}, {$settings->professional_title}."
-            : 'Articles by '.$settings->name.', '.$settings->professional_title.($topics->isNotEmpty() ? ', on '.$this->listing($topics->all()) : '').'.';
+            ? "Posts about {$tag} by {$who}."
+            : 'Plain-English notes and news by '.$who.($topics->isNotEmpty() ? ', on '.$this->listing($topics->all()) : '').'.';
+        // Tag and later pages are useful for readers but thin for search, so they are not indexed;
+        // their links are still followed so every post is found from /blog itself.
+        $indexable = $seo['indexable'] && ! $tag && $page === 1;
+        $person = $seo['person'];
         $seo = array_merge($seo, [
             'title' => $title, 'ogTitle' => $title, 'description' => $description, 'ogDescription' => $description, 'canonical' => $canonical,
+            'indexable' => $indexable,
+            'robots' => ($indexable ? 'index' : 'noindex').', '.($settings->robots_follow ? 'follow' : 'nofollow'),
             'structured' => [
-                '@context' => 'https://schema.org', '@type' => 'Blog', '@id' => $base.'/blog', 'url' => $base.'/blog',
-                'name' => 'Blog — '.$settings->name, 'inLanguage' => $settings->language,
-                'blogPost' => $posts->getCollection()->map(fn (Post $post) => [
-                    '@type' => 'BlogPosting', 'headline' => $post->title, 'url' => $base.'/blog/'.$post->slug,
-                    'datePublished' => $post->published_at->toAtomString(),
-                ])->values()->all(),
+                '@context' => 'https://schema.org',
+                '@graph' => [
+                    $seo['website'],
+                    $person,
+                    [
+                        '@type' => 'Blog', '@id' => $base.'/blog', 'url' => $base.'/blog',
+                        'name' => 'Blog — '.$settings->name, 'description' => $description, 'inLanguage' => $settings->language,
+                        'isPartOf' => ['@id' => $seo['website']['@id']],
+                        'author' => ['@id' => $person['@id']], 'publisher' => ['@id' => $person['@id']],
+                        'blogPost' => $posts->getCollection()->map(fn (Post $post) => [
+                            '@type' => 'BlogPosting', 'headline' => $post->title, 'url' => $base.'/blog/'.$post->slug,
+                            'datePublished' => $post->published_at->toAtomString(),
+                            'author' => ['@id' => $person['@id']],
+                        ])->values()->all(),
+                    ],
+                    [
+                        '@type' => 'BreadcrumbList',
+                        'itemListElement' => [
+                            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $base.'/'],
+                            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Blog', 'item' => $base.'/blog'],
+                        ],
+                    ],
+                ],
             ],
         ]);
+        if (! $tag && $page === 1) {
+            $seo = app(PortfolioSeo::class)->withOverrides($seo, '/blog');
+        }
 
         return response()->view('portfolio.blog', [
             'posts' => $posts, 'tag' => $tag, 'settings' => $settings, 'seo' => $seo,
@@ -126,6 +156,10 @@ class PublicBlogController extends Controller
                 ],
             ],
         ]);
+
+        if (! $preview) {
+            $seo = app(PortfolioSeo::class)->withOverrides($seo, '/blog/'.$post->slug);
+        }
 
         return response()->view('portfolio.post', [
             'post' => $post, 'settings' => $settings, 'seo' => $seo, 'preview' => $preview,

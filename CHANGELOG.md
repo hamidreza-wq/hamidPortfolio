@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.7.0 - 2026-12-13 - SEO
+
+Schema-changing (14 → 15): new `seo_overrides` and `seo_redirects` tables, so
+deploy with migrations (manual SSH release). `composer.lock` is unchanged.
+Details: `docs/seo/SEO_REMEDIATION_LOG.md`.
+
+- New dashboard section **SEO**: every public page's title, description,
+  sharing tags, canonical and indexing in one list with bulk editing; a
+  built-in audit (titles, descriptions, duplicates, canonicals, noindex,
+  sitemap coverage, h1, Open Graph, JSON-LD validity, alt text, broken internal
+  links) with Markdown/CSV export; Google snippet and social card previews;
+  image alt-text bulk editor; safe redirects (only for addresses that would be
+  404; no loops or chains); sitemap, robots.txt and Search Console page.
+- Dashboard, sign-in and preview responses send `X-Robots-Tag: noindex, nofollow`.
+- `/privacy` gets full metadata, sharing tags and schema, follows the indexing
+  switch, and is listed in the sitemap.
+- Blog index: clearer title and description; tag and later pages are
+  `noindex, follow`.
+- Project pages: linked JSON-LD graph (WebSite, Person, WebPage, CreativeWork,
+  BreadcrumbList).
+- Images: fingerprinted `/media/{id}?v=` addresses cached for a year, WebP
+  copies via `<picture>`, width/height and `fetchpriority` on main images.
+- `/styles.css` and `/app.mjs` are fingerprinted and cached for a year.
+- Regression tests: `tests/Feature/SeoRegressionTest.php`.
+
 ## 0.6.11 - 2026-12-13
 
 Schema-preserving (14 → 14). `composer.lock` is unchanged, so the previous

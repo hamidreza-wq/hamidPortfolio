@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Leave a testimonial · {{ $ownerName }}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="{{ \App\Support\PublicAsset::url('styles.css') }}">
 </head>
 <body>
   <main class="privacy-page">

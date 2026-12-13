@@ -29,6 +29,11 @@ class SecurityHeaders
             $response->headers->set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'nonce-{$nonce}' https://www.googletagmanager.com; style-src 'self' 'nonce-{$nonce}'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://analytics.google.com; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'");
         }
         $response->headers->set('X-Content-Type-Options', 'nosniff');
+        // The dashboard, its sign-in and the draft preview must never appear in search
+        // results, even when a crawler finds a link to them somewhere else.
+        if ($request->is('admin', 'admin/*', 'preview')) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         if (! $response->headers->has('Referrer-Policy')) {
             $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
