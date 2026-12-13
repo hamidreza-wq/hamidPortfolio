@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.10 - 2026-12-13
+
+Schema-preserving (14 → 14). `composer.lock` is unchanged, so the previous
+release's `vendor` can be reused.
+
+- Private projects no longer reveal their GitHub repository name. The home
+  page's project data only includes the repository name when the source is
+  marked public; the admin live preview still gets every name, since it
+  matches projects by repository. The static fallback data
+  (`portfolio-data.mjs`) now keys the four private sample projects by slug
+  instead of repository name.
+
 ## 0.6.9 - 2026-12-12
 
 Schema-preserving (14 → 14). Dependency update: `composer.lock` changes, so
