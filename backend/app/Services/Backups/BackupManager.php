@@ -31,7 +31,7 @@ class BackupManager
 {
     public const FORMAT = 1;
 
-    public const NAME_PATTERN = '/^backup-\d{8}-\d{6}-[a-f0-9]{6}\.zip$/';
+    public const NAME_PATTERN = '/^backup-\d{8}-\d{6}-[a-f0-9]{6}\.zip$/D';
 
     /** Short-lived or regenerable tables that must not be restored over live data. */
     private const SKIP_TABLES = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs'];

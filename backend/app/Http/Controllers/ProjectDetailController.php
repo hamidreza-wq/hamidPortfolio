@@ -83,4 +83,21 @@ class ProjectDetailController extends Controller
 
         return response($body)->header('Content-Type', 'text/plain; charset=UTF-8');
     }
+
+    /** RFC 9116 security contact. Expires is always a year ahead, so it never goes stale. */
+    public function securityTxt()
+    {
+        $contact = trim((string) (config('portfolio.security_contact') ?: config('portfolio.contact_recipient')));
+        abort_if($contact === '', 404);
+        if (! preg_match('~^(mailto:|https://)~i', $contact)) {
+            $contact = 'mailto:'.$contact;
+        }
+        $base = app(PortfolioSeo::class)->baseUrl(PortfolioSetting::query()->findOrFail(1));
+        $body = "Contact: {$contact}\n"
+            .'Expires: '.now()->addYear()->startOfDay()->utc()->format('Y-m-d\TH:i:s\Z')."\n"
+            ."Preferred-Languages: en\n"
+            ."Canonical: {$base}/.well-known/security.txt\n";
+
+        return response($body)->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Password;
 
 /** The page an invited person opens to choose their password. The link works once. */
 class AccountSetupController extends Controller
@@ -22,7 +23,7 @@ class AccountSetupController extends Controller
     {
         $user = $this->user($token);
         abort_unless($user, 404);
-        $data = $request->validate(['password' => ['required', 'string', 'min:12', 'max:200', 'confirmed']]);
+        $data = $request->validate(['password' => ['required', 'string', Password::default(), 'max:200', 'confirmed']]);
         $user->forceFill(['password' => $data['password'], 'setup_token_hash' => null, 'setup_expires_at' => null, 'remember_token' => null])->save();
         AuditLog::create(['user_id' => $user->id, 'action' => 'users.password_set', 'ip_address' => $request->ip()]);
 

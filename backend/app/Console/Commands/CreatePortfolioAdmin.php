@@ -10,6 +10,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
 
 #[Signature('portfolio:admin:create')]
 #[Description('Create the single-owner administrator, or explicitly reset the existing administrator.')]
@@ -27,7 +28,7 @@ class CreatePortfolioAdmin extends Command
             [
                 'name' => ['required', 'string', 'max:120'],
                 'email' => ['required', 'email', 'max:255'],
-                'password' => ['required', 'string', 'min:12'],
+                'password' => ['required', 'string', Password::default(), 'max:200'],
             ],
         );
 

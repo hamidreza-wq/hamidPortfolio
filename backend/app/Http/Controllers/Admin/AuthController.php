@@ -16,6 +16,12 @@ class AuthController extends Controller
 {
     private const PENDING = 'two_factor.pending';
 
+    /** Failed passwords per account per hour, from any address. */
+    private const ACCOUNT_FAILURES_PER_HOUR = 50;
+
+    /** Wrong two-factor codes in a row before a 15-minute lock. */
+    private const TWO_FACTOR_FAILURES_BEFORE_LOCK = 10;
+
     public function create()
     {
         return view('admin.login');
@@ -25,15 +31,20 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'email' => ['required', 'email', 'max:255'],
-            'password' => ['required', 'string'],
+            'password' => ['required', 'string', 'max:1024'],
         ]);
 
         $validated['email'] = Str::lower(trim($validated['email']));
         $key = 'admin-login:'.hash('sha256', Str::transliterate($validated['email'].'|'.$request->ip()));
 
-        if (RateLimiter::tooManyAttempts($key, 5)) {
+        // Per account, whatever the address: bounds password guessing spread
+        // across many IPs. High enough that a stranger can't easily lock the
+        // owner out, and it only ever blocks for an hour.
+        $accountKey = 'admin-login-account:'.hash('sha256', $validated['email']);
+
+        if (RateLimiter::tooManyAttempts($key, 5) || RateLimiter::tooManyAttempts($accountKey, self::ACCOUNT_FAILURES_PER_HOUR)) {
             return back()
-                ->withErrors(['email' => 'Too many sign-in attempts. Try again in a minute.'])
+                ->withErrors(['email' => 'Too many sign-in attempts. Try again later.'])
                 ->onlyInput('email');
         }
 
@@ -43,6 +54,7 @@ class AuthController extends Controller
             'is_admin' => true,
         ])) {
             RateLimiter::hit($key, 60);
+            RateLimiter::hit($accountKey, 3600);
             AuditLog::create([
                 'action' => 'authentication.failed',
                 'ip_address' => $request->ip(),
@@ -90,6 +102,14 @@ class AuthController extends Controller
         }
 
         $key = 'admin-two-factor:'.$user->id;
+        $streakKey = 'admin-two-factor-streak:'.$user->id;
+        if (RateLimiter::tooManyAttempts($streakKey, self::TWO_FACTOR_FAILURES_BEFORE_LOCK)) {
+            // Too many wrong codes in a row: the password step must be done
+            // again, and codes are refused for this account until the lock ends.
+            $request->session()->forget(self::PENDING);
+
+            return redirect()->route('login')->withErrors(['email' => 'Too many wrong codes. Sign in again later.']);
+        }
         if (RateLimiter::tooManyAttempts($key, 5)) {
             return back()->withErrors(['code' => 'Too many attempts. Try again in a minute.']);
         }
@@ -105,6 +125,7 @@ class AuthController extends Controller
                     'details' => ['remaining' => count($remaining)],
                 ]);
                 RateLimiter::clear($key);
+                RateLimiter::clear($streakKey);
                 app(Alerts::class)->recoveryCodeUsed(count($remaining));
 
                 return $this->completeLogin($request, $user, 'recovery code');
@@ -114,12 +135,14 @@ class AuthController extends Controller
             if ($step !== null) {
                 $user->forceFill(['two_factor_last_step' => $step])->save();
                 RateLimiter::clear($key);
+                RateLimiter::clear($streakKey);
 
                 return $this->completeLogin($request, $user, 'authenticator code');
             }
         }
 
         RateLimiter::hit($key, 60);
+        RateLimiter::hit($streakKey, 900);
         AuditLog::create([
             'user_id' => $user->id,
             'action' => 'authentication.two_factor_failed',

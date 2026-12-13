@@ -43,18 +43,19 @@ Route::get('/blog/feed.xml', [PublicBlogController::class, 'feed'])->name('portf
 Route::get('/blog/{postSlug}', [PublicBlogController::class, 'show'])->where('postSlug', '[a-z0-9]+(?:-[a-z0-9]+)*')->middleware('record.pageview')->name('portfolio.blog.show');
 Route::get('/sitemap.xml', [ProjectDetailController::class, 'sitemap'])->name('portfolio.sitemap');
 Route::get('/robots.txt', [ProjectDetailController::class, 'robots'])->name('portfolio.robots');
+Route::get('/.well-known/security.txt', [ProjectDetailController::class, 'securityTxt'])->name('portfolio.security-txt');
 Route::view('/privacy', 'portfolio.privacy')->name('portfolio.privacy');
 Route::get('/fonts/{fontAsset}', [FontController::class, 'show'])->name('fonts.show');
 Route::get('/media/{mediaAsset}', [MediaController::class, 'show'])->name('media.show');
 Route::post('/contact', [PublicContactController::class, 'store'])
-    ->middleware('throttle:3,10')
+    ->middleware(['throttle:3,10', 'throttle:contact-global'])
     ->name('contact.store');
 Route::get('/testimonials/new', [PublicTestimonialController::class, 'create'])->name('testimonials.create');
 Route::post('/testimonials', [PublicTestimonialController::class, 'store'])
-    ->middleware('throttle:3,10')
+    ->middleware(['throttle:3,10', 'throttle:testimonial-global'])
     ->name('testimonials.store');
 Route::get('/preview', [PublicPortfolioController::class, 'preview'])
-    ->middleware(['auth', 'auth.session', 'admin'])
+    ->middleware(['auth', 'auth.session', 'admin', 'admin.idle', 'admin.permission'])
     ->name('portfolio.preview');
 Route::get('/{asset}', [PublicPortfolioController::class, 'asset'])
     ->where('asset', 'styles\\.css|app\\.mjs|portfolio-data\\.mjs|favicon\\.svg');
