@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.1 - 2026-12-17 - Dependency updates
+
+Schema-preserving (15 → 15). `composer.lock` changed, so the deploy runs
+`composer install --no-dev` on the server (manual SSH release).
+
+- Laravel 13.46.0 → 13.48.0, Symfony components 7.4.26 → 7.4.27 (fixes
+  CVE-2026-149621 in symfony/routing), Guzzle 8.8.1, PSR-7 3.7.0, Monolog
+  3.14.0, CommonMark 2.10.13. `composer audit` was reporting 31 advisories in
+  8 packages; it now reports none.
+- Dev tools: PHPUnit 12.5.50, Pint 1.33.0, Whoops 2.19.5.
+- npm packages updated within their current majors; `npm audit` is clean.
+  Vite 8, laravel-vite-plugin 3 and concurrently 10 are still left out.
+
 ## 0.7.0 - 2026-12-13 - SEO
 
 Schema-changing (14 → 15): new `seo_overrides` and `seo_redirects` tables, so
