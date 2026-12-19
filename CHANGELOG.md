@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.2 - 2026-12-19 - Daily report groups repeated errors
+
+Schema-preserving (16 → 16), `composer.lock` unchanged.
+
+- The daily report hides session ids, tokens and record numbers in log
+  messages, so repeats of one problem are grouped into a single "×N" line
+  (a brief database outage listed every visitor's session separately).
+
 ## 0.8.1 - 2026-12-19 - Daily report reads daily log files
 
 Schema-preserving (16 → 16), `composer.lock` unchanged.

@@ -203,6 +203,27 @@ class AlertEmailsTest extends TestCase
         $this->assertSame(2, $summary['entries'][0]['count']);
     }
 
+    public function test_repeats_of_one_error_with_different_ids_are_grouped(): void
+    {
+        $storage = sys_get_temp_dir().'/logs-'.uniqid();
+        mkdir("$storage/logs", 0777, true);
+        $this->app->useStoragePath($storage);
+        $time = now()->subHour()->format('Y-m-d H:i:s');
+        $lines = '';
+        foreach (['mvXagubqbQmITw2L43Nq3KY5ON5qAb1', 'd6LSW75HllJ6JmqutQn9SzIK6WpiCd2'] as $id) {
+            $lines .= "[{$time}] production.ERROR: SQLSTATE[HY000] [2002] Operation not permitted (SQL: select * from `sessions` where `id` = {$id} limit 1)\n";
+        }
+        $lines .= "[{$time}] production.ERROR: No query results for model [App\\Models\\Post] (SQL: where `id` = 41)\n";
+        $lines .= "[{$time}] production.ERROR: No query results for model [App\\Models\\Post] (SQL: where `id` = 42)\n";
+        file_put_contents("$storage/logs/laravel.log", $lines);
+
+        $entries = app(LogSummary::class)->since(now()->subDay())['entries'];
+
+        $this->assertSame([2, 2], array_column($entries, 'count'));
+        $this->assertStringContainsString('`id` = … limit 1', $entries[0]['message'].$entries[1]['message']);
+        $this->assertStringContainsString('SQLSTATE[HY000] [2002]', $entries[0]['message'].$entries[1]['message']);
+    }
+
     public function test_the_daily_report_preview_prints_without_sending(): void
     {
         Mail::fake();
