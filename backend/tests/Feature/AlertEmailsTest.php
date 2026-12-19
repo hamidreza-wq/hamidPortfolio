@@ -254,6 +254,17 @@ class AlertEmailsTest extends TestCase
         $this->assertStringContainsString('acme/big 1.4.0 → 2.0.0 (server)', $text);
     }
 
+    public function test_the_software_update_check_runs_every_day_at_two_am_uk_time(): void
+    {
+        $event = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+            ->first(fn ($event): bool => str_contains((string) $event->command, 'portfolio:weekly-updates'));
+
+        $this->assertNotNull($event);
+        $this->assertSame('0 2 * * *', $event->expression);
+        $this->assertSame('Europe/London', $event->timezone);
+        $this->assertStringContainsString('Portfolio daily software updates', (new WeeklyUpdatesMail(['checked' => 1, 'updates' => [], 'failed' => []]))->build()->subject);
+    }
+
     public function test_the_vulnerability_check_alerts_on_new_advisories_and_resolves_fixed_ones(): void
     {
         $dir = sys_get_temp_dir().'/osv-'.uniqid();

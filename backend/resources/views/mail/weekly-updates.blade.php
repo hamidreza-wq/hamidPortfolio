@@ -1,4 +1,4 @@
-Hamid Bayat portfolio: weekly software updates
+Hamid Bayat portfolio: daily software updates
 
 @if ($result['updates'] === [])
 Everything is up to date: all {!! $result['checked'] !!} packages the site uses directly are on their newest version.
@@ -20,4 +20,4 @@ Could not be checked this week: {!! implode(', ', $result['failed']) !!}
 @endif
 Security problems are not left for this email: the nightly check emails you as soon as one is found. Software updates in the dashboard: {!! $updatesUrl !!}
 
-You receive this because the "Weekly software updates email" is switched on in the dashboard. Change it under Notifications: {!! $preferencesUrl !!}
+You receive this because the "Daily software updates email" is switched on in the dashboard. Change it under Notifications: {!! $preferencesUrl !!}

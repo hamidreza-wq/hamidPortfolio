@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
-/** Emails each administrator who wants it the list of newer releases of the site's packages. Scheduled weekly. */
+/** Emails each administrator who wants it the list of newer releases of the site's packages. Scheduled daily at 02:00 UK time. */
 class SendWeeklyUpdates extends Command
 {
     protected $signature = 'portfolio:weekly-updates {--preview : Print the email here instead of sending it}';
@@ -22,7 +22,7 @@ class SendWeeklyUpdates extends Command
     {
         $recipients = NotificationPreference::administrators()->filter(fn (array $row): bool => (bool) $row['preference']->weekly_updates);
         if ($recipients->isEmpty() && ! $this->option('preview')) {
-            $this->info('No administrator has the weekly software updates email switched on.');
+            $this->info('No administrator has the daily software updates email switched on.');
 
             return self::SUCCESS;
         }
@@ -42,10 +42,10 @@ class SendWeeklyUpdates extends Command
                 Mail::to($user->email)->send(new WeeklyUpdatesMail($result));
             } catch (Throwable $exception) {
                 $failed++;
-                Log::error('Weekly software updates email could not be sent.', ['user' => $user->id, 'exception' => $exception::class, 'message' => $exception->getMessage()]);
+                Log::error('Daily software updates email could not be sent.', ['user' => $user->id, 'exception' => $exception::class, 'message' => $exception->getMessage()]);
             }
         }
-        $this->info('Weekly software updates sent to '.($recipients->count() - $failed).' administrator(s); '.count($result['updates']).' update(s) listed.');
+        $this->info('Daily software updates sent to '.($recipients->count() - $failed).' administrator(s); '.count($result['updates']).' update(s) listed.');
 
         return $failed === 0 ? self::SUCCESS : self::FAILURE;
     }

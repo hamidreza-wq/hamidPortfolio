@@ -26,7 +26,7 @@ Under **What you're told about, and how**:
 - Untick categories you don't want in your unread badge and emails. They still appear on the page.
 - **Email me straight away about alerts** (on by default) emails every high- and medium-priority alert in the ticked categories, such as a website error, a failed backup, a sign-in from a new place or the website being updated. Alerts are grouped, with at most one email every 15 minutes, and a problem that's only reworded doesn't email you again. Low-priority items, such as unread contact messages, stay on this page.
 - **Daily report email** (on by default) arrives every morning at 07:00 UK time: health problems, security advisories, server errors and warnings, failed background tasks, backups, alerts and dashboard activity from the last 24 hours, with "!" next to anything that needs a look.
-- **Weekly software updates email** (on by default) arrives on Mondays at 07:30 UK time: which packages the site uses have a newer version, bigger updates first.
+- **Daily software updates email** (on by default) arrives every day at 02:00 UK time: the site checks which of its packages have a newer version and emails the result, bigger updates first (or "everything is up to date").
 - **Summary email** sends a daily or weekly roundup of unread notifications.
 
 Emails go to your dashboard account's email address, through the account set on [Email settings](/admin/help/email-settings).
