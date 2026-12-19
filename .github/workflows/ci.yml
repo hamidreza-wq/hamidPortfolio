@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.5']
+        php: ['8.4', '8.5']
     services:
       mysql:
         image: mysql:8.4
@@ -111,11 +111,11 @@ jobs:
           php artisan test --display-skipped
 
       - name: Install all browser engines and shared dependencies once
-        if: matrix.php == '8.3'
+        if: matrix.php == '8.4'
         run: npx playwright install msedge chromium firefox webkit --with-deps
 
       - name: Prepare isolated browser database
-        if: matrix.php == '8.3'
+        if: matrix.php == '8.4'
         env:
           MYSQL_PWD: ci-root-password
         run: |
@@ -124,7 +124,7 @@ jobs:
           DB_DATABASE=hamid_portfolio_qa_test php artisan migrate --seed --force
 
       - name: Create temporary browser administrator
-        if: matrix.php == '8.3'
+        if: matrix.php == '8.4'
         env:
           DB_DATABASE: hamid_portfolio_qa_test
         run: |
@@ -136,7 +136,7 @@ jobs:
           php artisan tinker --execute='$user = new App\Models\User; $user->name = "QA Browser Admin"; $user->email = "qa-browser@example.test"; $user->password = Illuminate\Support\Facades\Hash::make(getenv("QA_ADMIN_PASSWORD")); $user->is_admin = true; $user->save();'
 
       - name: Start isolated QA server
-        if: matrix.php == '8.3'
+        if: matrix.php == '8.4'
         env:
           DB_DATABASE: hamid_portfolio_qa_test
           SESSION_DRIVER: file
@@ -152,7 +152,7 @@ jobs:
           exit 1
 
       - name: Run real-browser regressions
-        if: matrix.php == '8.3'
+        if: matrix.php == '8.4'
         env:
           QA_DATABASE: hamid_portfolio_qa_test
           QA_CREDENTIAL_FILE: ${{ runner.temp }}/qa-credentials.json

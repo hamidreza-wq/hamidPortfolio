@@ -6,11 +6,11 @@
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "bacon/bacon-qr-code": "^3.0",
         "laravel/framework": "^13.43",
         "laravel/tinker": "^3.0",
-        "symfony/html-sanitizer": "^7.4",
+        "symfony/html-sanitizer": "^8.2",
         "webklex/php-imap": "^6.2"
     },
     "require-dev": {
@@ -19,7 +19,7 @@
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^12.5.12"
+        "phpunit/phpunit": "^13.5"
     },
     "autoload": {
         "psr-4": {
@@ -72,7 +72,7 @@
     },
     "config": {
         "platform": {
-            "php": "8.3.0"
+            "php": "8.4.1"
         },
         "optimize-autoloader": true,
         "preferred-install": "dist",
