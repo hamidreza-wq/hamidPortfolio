@@ -49,8 +49,12 @@
     @csrf @method('put')
     <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="field-label">Categories</legend>@foreach($categories as $value => $label)<label class="checkbox-row"><input type="checkbox" name="categories[]" value="{{ $value }}" @checked(in_array($value, $preferences->categories ?? [], true))>{{ $label }}</label>@endforeach</fieldset>
     <div class="field">
-      <label class="checkbox-row"><input type="checkbox" name="instant_alerts" value="1" @checked($preferences->instant_alerts)> Email me straight away about high-priority alerts</label>
-      <span class="field-hint">For example a failing backup, a red health check, two-factor being turned off, or a burst of failed sign-ins. Alerts are grouped, with at most one email every {{ \App\Console\Commands\SendPlatformAlerts::BATCH_MINUTES }} minutes.</span>
+      <label class="checkbox-row"><input type="checkbox" name="instant_alerts" value="1" @checked($preferences->instant_alerts)> Email me straight away about alerts</label>
+      <span class="field-hint">Every high- and medium-priority alert in the ticked categories: website errors and failed scheduled tasks, website updates, sign-ins from a new place, password, two-factor and user changes, backups downloaded or failing, health problems, security advisories, new testimonials and more. Alerts are grouped, with at most one email every {{ \App\Console\Commands\SendPlatformAlerts::BATCH_MINUTES }} minutes.</span>
+      <label class="checkbox-row" style="margin-top:10px"><input type="checkbox" name="daily_report" value="1" @checked($preferences->daily_report)> Daily report email</label>
+      <span class="field-hint">Every morning at 07:00 (UK time): health problems, security advisories, server errors, failed tasks, backups, alerts and dashboard activity from the last 24 hours.</span>
+      <label class="checkbox-row" style="margin-top:10px"><input type="checkbox" name="weekly_updates" value="1" @checked($preferences->weekly_updates)> Weekly software updates email</label>
+      <span class="field-hint">Every Monday at 07:30 (UK time): which packages the site uses have a newer version, bigger updates first. Security problems are emailed straight away instead.</span>
       <label for="digest-frequency" style="margin-top:10px">Summary email</label><select id="digest-frequency" name="digest_frequency">@foreach(['never' => 'Off', 'daily' => 'Daily (at most once every 24 hours)', 'weekly' => 'Weekly (at most once every 7 days)'] as $value => $label)<option value="{{ $value }}" @selected($preferences->digest_frequency === $value)>{{ $label }}</option>@endforeach</select>
       <button class="button button-primary" type="submit" style="margin-top:8px">Save preferences</button>
     </div>

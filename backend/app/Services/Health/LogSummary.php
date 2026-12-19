@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Services\Health;
+
+use Carbon\CarbonImmutable;
+use DateTimeInterface;
+
+/**
+ * Summarises the warnings and errors that Laravel wrote to storage/logs/laravel.log in a time window.
+ * Only the end of the file is read (it grows to many megabytes), and repeats of one message are grouped.
+ */
+class LogSummary
+{
+    /** Log levels worth telling an administrator about, most severe first. */
+    public const LEVELS = ['EMERGENCY', 'ALERT', 'CRITICAL', 'ERROR', 'WARNING'];
+
+    /** How much of the end of the log file is read at most. */
+    public const MAX_BYTES = 8 * 1024 * 1024;
+
+    public function __construct(private readonly ?string $path = null) {}
+
+    /**
+     * @return array{entries: list<array{level: string, message: string, count: int, first: string, last: string}>, total: int, truncated: bool, missing: bool}
+     */
+    public function since(DateTimeInterface $since): array
+    {
+        $path = $this->path ?? storage_path('logs/laravel.log');
+        if (! is_file($path) || ! is_readable($path)) {
+            return ['entries' => [], 'total' => 0, 'truncated' => false, 'missing' => true];
+        }
+
+        $size = (int) filesize($path);
+        $start = max(0, $size - self::MAX_BYTES);
+        $handle = fopen($path, 'rb');
+        if ($handle === false) {
+            return ['entries' => [], 'total' => 0, 'truncated' => false, 'missing' => true];
+        }
+        fseek($handle, $start);
+        if ($start > 0) {
+            fgets($handle); // Skip the partial first line.
+        }
+
+        $cutoff = CarbonImmutable::instance($since)->format('Y-m-d H:i:s');
+        $groups = [];
+        $total = 0;
+        $sawOlder = $start === 0;
+        $pattern = '/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\] [\w-]+\.('.implode('|', self::LEVELS).'): (.*)$/';
+
+        while (($line = fgets($handle)) !== false) {
+            if ($line === '' || $line[0] !== '[') {
+                continue; // Stack-trace and context lines.
+            }
+            if (preg_match($pattern, rtrim($line, "\r\n"), $match) !== 1) {
+                if (preg_match('/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]/', $line, $time) === 1 && $time[1] < $cutoff) {
+                    $sawOlder = true;
+                }
+
+                continue;
+            }
+            [, $time, $level, $text] = $match;
+            if ($time < $cutoff) {
+                $sawOlder = true;
+
+                continue;
+            }
+            $message = self::clean($text);
+            $key = $level.'|'.$message;
+            $groups[$key] ??= ['level' => $level, 'message' => $message, 'count' => 0, 'first' => $time, 'last' => $time];
+            $groups[$key]['count']++;
+            $groups[$key]['last'] = $time;
+            $total++;
+        }
+        fclose($handle);
+
+        $entries = array_values($groups);
+        usort($entries, fn (array $a, array $b): int => [array_search($a['level'], self::LEVELS, true), -$a['count']] <=> [array_search($b['level'], self::LEVELS, true), -$b['count']]);
+
+        // If the whole window did not fit in what was read, say so rather than under-report.
+        return ['entries' => $entries, 'total' => $total, 'truncated' => ! $sawOlder, 'missing' => false];
+    }
+
+    /** One readable line: no JSON context, no server paths, no long hashes, at most 200 characters. */
+    public static function clean(string $text): string
+    {
+        $text = preg_replace('/ \{".*$/s', '', $text) ?? $text;
+        $text = preg_replace('#/home/[^\s\'"\)\]]+/#', '', $text) ?? $text;
+        $text = preg_replace('/\b[0-9a-f]{24,}\b/', '…', $text) ?? $text;
+        $text = trim(preg_replace('/\s+/', ' ', $text) ?? $text);
+
+        return mb_strlen($text) > 200 ? mb_substr($text, 0, 199).'…' : $text;
+    }
+}

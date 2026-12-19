@@ -4,14 +4,17 @@ namespace App\Providers;
 
 use App\Http\Controllers\Admin\MailboxController;
 use App\Models\User;
+use App\Services\Alerts;
 use App\Services\DestructiveDatabaseGuard;
 use App\Services\Mailbox\MailboxClient;
 use App\Services\Mailbox\WebklexMailboxClient;
 use App\Services\MenuBuilder;
+use App\Support\MailSettings;
 use App\Support\Roles;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Http\Request;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -35,6 +38,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Use the email account saved on Email settings. Never while caching config: that would
+        // write the saved (decrypted) values into bootstrap/cache/config.php.
+        if (! $this->app->runningConsoleCommand('config:cache')) {
+            MailSettings::apply();
+        }
+
+        // Errors the code writes to the log without crashing. A crash is reported by
+        // bootstrap/app.php, which passes the exception along, so those are skipped here.
+        Event::listen(function (MessageLogged $logged): void {
+            if (in_array($logged->level, ['error', 'critical', 'alert', 'emergency'], true)
+                && ! (($logged->context['exception'] ?? null) instanceof \Throwable)) {
+                app(Alerts::class)->errorLogged($logged->message);
+            }
+        });
+
         // The standalone public pages share the homepage's footer menu.
         View::composer('portfolio.partials.site-footer', fn ($view) => $view->with('footerMenu', app(MenuBuilder::class)->links('footer')));
 

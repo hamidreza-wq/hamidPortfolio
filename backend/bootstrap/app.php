@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureAdminPermission;
 use App\Http\Middleware\RecordPageView;
 use App\Http\Middleware\SecurityHeaders;
+use App\Services\Alerts;
 use App\Services\Seo\SeoRedirects;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -32,5 +33,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // "not found" is redirected, so a rule can never hide a live page.
         $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
             return SeoRedirects::respond($request);
+        });
+        // Tell administrators about unexpected server errors and failed scheduled tasks. Only the
+        // error type and place are shown; the message stays in the server log. Repeats are grouped
+        // for an hour.
+        $exceptions->report(function (Throwable $exception): void {
+            app(Alerts::class)->siteError($exception);
         });
     })->create();

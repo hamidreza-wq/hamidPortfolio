@@ -6,7 +6,6 @@ use App\Mail\PlatformAlert;
 use App\Models\NotificationPreference;
 use App\Models\PlatformNotice;
 use App\Models\PlatformRun;
-use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -14,17 +13,20 @@ use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
- * Emails new high-priority notices straight away to administrators who opted
- * in. Runs from the scheduler every minute, so it needs no queue worker.
+ * Emails new high- and medium-priority notices straight away to administrators
+ * (on by default since 0.8.0; each administrator can turn it off). Runs from the scheduler every minute, so it needs no queue worker.
  * Alerts are batched: at most one email per administrator every 15 minutes.
  */
 class SendPlatformAlerts extends Command
 {
     protected $signature = 'platform:alerts';
 
-    protected $description = 'Email new high-priority notices to administrators who turned on immediate alerts';
+    protected $description = 'Email new high- and medium-priority notices to administrators with immediate alerts on';
 
     public const BATCH_MINUTES = 15;
+
+    /** Low-priority notices (such as "unread contact messages") stay on the dashboard only. */
+    public const PRIORITIES = ['high', 'medium'];
 
     public function handle(): int
     {
@@ -33,17 +35,16 @@ class SendPlatformAlerts extends Command
             return self::SUCCESS;
         }
         try {
-            $pending = PlatformNotice::visible()->where('priority', 'high')->whereNull('alerted_at')
+            $pending = PlatformNotice::visible()->whereIn('priority', self::PRIORITIES)->whereNull('alerted_at')
                 ->where('last_seen_at', '>=', now()->subDay())->orderBy('id')->get();
             if ($pending->isEmpty()) {
                 return self::SUCCESS;
             }
             $sentAny = false;
             $waiting = false;
-            foreach (NotificationPreference::where('instant_alerts', true)->get() as $preference) {
-                $admin = User::whereKey($preference->user_id)->where('is_admin', true)->first();
+            foreach (NotificationPreference::administrators() as ['user' => $admin, 'preference' => $preference]) {
                 $items = $pending->whereIn('category', $preference->categories ?? []);
-                if (! $admin || $items->isEmpty()) {
+                if (! $preference->instant_alerts || $items->isEmpty()) {
                     continue;
                 }
                 $throttle = 'platform:alerts:sent:'.$admin->id;
