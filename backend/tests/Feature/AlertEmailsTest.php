@@ -15,6 +15,7 @@ use App\Services\Health\LogSummary;
 use App\Services\PackageUpdates;
 use App\Services\Platform\Notices;
 use App\Services\VulnerabilityCheck;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -256,7 +257,7 @@ class AlertEmailsTest extends TestCase
 
     public function test_the_software_update_check_runs_every_day_at_two_am_uk_time(): void
     {
-        $event = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+        $event = collect(app(Schedule::class)->events())
             ->first(fn ($event): bool => str_contains((string) $event->command, 'portfolio:weekly-updates'));
 
         $this->assertNotNull($event);
