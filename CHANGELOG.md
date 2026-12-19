@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.3 - 2026-12-19 - Daily software update check at 02:00
+
+Schema-preserving (16 → 16), `composer.lock` changed (run `composer install`).
+
+- The software updates check now runs every day at 02:00 UK time (was Mondays
+  07:30) and emails the result to each administrator who has the "Daily
+  software updates email" switched on, even when everything is up to date.
+- Package updates: nesbot/carbon 3.16.0, league/commonmark 2.10.15,
+  @playwright/test 1.66.1 and npm sub-dependency refreshes. `composer audit`
+  and `npm audit` report no advisories.
+
 ## 0.8.2 - 2026-12-19 - Daily report groups repeated errors
 
 Schema-preserving (16 → 16), `composer.lock` unchanged.

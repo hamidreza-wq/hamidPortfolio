@@ -44,5 +44,5 @@ Schedule::command('portfolio:announce-version')->everyFiveMinutes()->withoutOver
 Schedule::command('portfolio:vulnerability-check')->dailyAt('02:15')->withoutOverlapping(30)->onOneServer();
 // Daily report at 07:00 UK time, after the night's backup and checks, so they are in it.
 Schedule::command('portfolio:daily-report')->dailyAt('07:00')->timezone('Europe/London')->withoutOverlapping(30)->onOneServer();
-// Weekly software updates, Mondays 07:30 UK time.
-Schedule::command('portfolio:weekly-updates')->weeklyOn(1, '07:30')->timezone('Europe/London')->withoutOverlapping(30)->onOneServer();
+// Daily software update check, every day at 02:00 UK time.
+Schedule::command('portfolio:weekly-updates')->dailyAt('02:00')->timezone('Europe/London')->withoutOverlapping(30)->onOneServer();

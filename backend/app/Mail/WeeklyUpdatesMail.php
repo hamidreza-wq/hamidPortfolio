@@ -4,7 +4,7 @@ namespace App\Mail;
 
 use Illuminate\Mail\Mailable;
 
-/** Plain-text weekly list of newer releases of the site's packages, built by PackageUpdates. */
+/** Plain-text daily list of newer releases of the site's packages, built by PackageUpdates. */
 class WeeklyUpdatesMail extends Mailable
 {
     /** @param  array{checked: int, updates: list<array{ecosystem: string, name: string, installed: string, latest: string, kind: string, dev: bool}>, failed: list<string>}  $result */
@@ -20,7 +20,7 @@ class WeeklyUpdatesMail extends Mailable
             'patch' => 'FIXES (patch versions: safe)',
         ];
 
-        return $this->subject("Portfolio weekly software updates: {$state}")->text('mail.weekly-updates', [
+        return $this->subject("Portfolio daily software updates: {$state}")->text('mail.weekly-updates', [
             'groups' => collect($groups)->map(fn (string $title, string $kind): array => [
                 'title' => $title,
                 'updates' => array_values(array_filter($this->result['updates'], fn (array $update): bool => $update['kind'] === $kind)),
