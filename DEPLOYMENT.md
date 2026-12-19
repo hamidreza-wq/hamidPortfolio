@@ -229,13 +229,13 @@ the intended host and operational/staging gates below remain owner actions.
 ## Release gates
 
 - Review current [test evidence](docs/qa/FINAL-RELEASE-READINESS.md), including actual successful/failed CI conclusions. Local Composer/npm audits/builds and isolated SQL/assets restore passed; intended-host recovery remains unverified.
-- [CI](.github/workflows/ci.yml) runs for PRs, `main` and the existing hardening branch on PHP 8.3/8.5 with MySQL 8.4. It includes audits/build, formatting/syntax, views, PHPUnit fresh/upgrade suites and Edge/Chromium/Firefox/WebKit browser coverage. It is verification-only, never deployment.
+- [CI](.github/workflows/ci.yml) runs for PRs, `main` and the existing hardening branch on PHP 8.4/8.5 with MySQL 8.4. It includes audits/build, formatting/syntax, views, PHPUnit fresh/upgrade suites and Edge/Chromium/Firefox/WebKit browser coverage. It is verification-only, never deployment.
 - Owner must require both PHP matrix checks and reviewed PRs, blocking force/direct pushes to `main`. Read-only API inspection found `main` unprotected, no rulesets, secret scanning/push protection enabled and Dependabot security updates disabled. Vulnerability-alerts endpoint returned 404; alert enablement is not verified. These settings were not changed.
 - Read [the current platform report](PLATFORM-REPORT.md), including its database incident disclosure, and [platform operations](backend/docs/platform-operations.md). The update centre does not deploy or create verified backups. Hosting/Actions activation remains disabled by explicit owner decision.
 - Enable PHP sodium and ZIP for signed release inspection, and cURL/DOM for public-site monitoring. Configure only the trusted release **public** key; signing private keys stay outside production.
 
 - Review `HARDENING-REPORT.md` for actual verification results and unresolved limitations. A successful build alone is not a deployment approval.
-- Use PHP 8.3+ with PDO MySQL, Fileinfo and GD. Enable GD before accepting image uploads. Install Composer dependencies with `composer install --no-dev --optimize-autoloader` from `backend`.
+- Use PHP 8.4.1+ with PDO MySQL, Fileinfo and GD. Enable GD before accepting image uploads. Install Composer dependencies with `composer install --no-dev --optimize-autoloader` from `backend`.
 - Use a dedicated MySQL application account with access only to the application database. Use a different database and account for tests. Tests require a database name ending in `_test`.
 - Run `composer validate`, `composer audit`, `npm audit`, `npm run build` and `php artisan test` in a development/CI environment. Do not run the database-refresh tests on production.
 - Verify uploaded fonts are owned/licensed for web use. No third-party fonts are bundled.

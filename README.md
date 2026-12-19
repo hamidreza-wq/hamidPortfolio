@@ -14,7 +14,7 @@ Open `http://localhost:4173`. This mode uses the verified fallback data in `port
 
 ## Laravel setup
 
-Requirements: PHP 8.3+, Composer, and MySQL 8.0+ (or a compatible MySQL server). PHP must provide PDO MySQL and Fileinfo. Image uploads additionally require GD; unsupported uploads fail rather than storing unprocessed files.
+Requirements: PHP 8.4.1+, Composer, and MySQL 8.0+ (or a compatible MySQL server). PHP must provide PDO MySQL and Fileinfo. Image uploads additionally require GD; unsupported uploads fail rather than storing unprocessed files.
 
 1. Create a dedicated MySQL database and application account. Grant the account access only to the portfolio database.
 2. From `backend`, copy `.env.example` to `.env`. Set `APP_URL`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` for the local environment:

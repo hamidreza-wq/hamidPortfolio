@@ -135,8 +135,8 @@ class HealthMonitor
     private function php(): array
     {
         $missing = array_values(array_filter(self::EXTENSIONS, fn ($extension) => ! extension_loaded($extension)));
-        if (version_compare(PHP_VERSION, '8.3.0', '<')) {
-            return ['label' => 'PHP', 'state' => 'critical', 'detail' => 'PHP '.PHP_VERSION.' is older than the required 8.3.'];
+        if (version_compare(PHP_VERSION, '8.4.1', '<')) {
+            return ['label' => 'PHP', 'state' => 'critical', 'detail' => 'PHP '.PHP_VERSION.' is older than the required 8.4.1.'];
         }
 
         return $missing

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.4 - 2026-12-19 - PHP 8.4
+
+Schema-preserving (16 → 16), `composer.lock` changed (run `composer install`).
+**Requires PHP 8.4.1 or newer** (the live site was switched from 8.3 to 8.4).
+
+- symfony/html-sanitizer 7.4 → 8.2 (cleans email HTML in the Mailbox).
+- phpunit/phpunit 12.5 → 13.5 (development only).
+- Minimum PHP raised to 8.4.1 in composer.json, the release manifest and the
+  health check; CI now tests PHP 8.4 and 8.5.
+
 ## 0.8.3 - 2026-12-19 - Daily software update check at 02:00
 
 Schema-preserving (16 → 16), `composer.lock` changed (run `composer install`).

@@ -50,7 +50,7 @@ jobs:
           persist-credentials: false
       - uses: shivammathur/setup-php@bf6b4fbd49ca58e4608c9c89fba0b8d90bd2a39f
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: fileinfo, gd, pdo_mysql, sodium, zip
           coverage: none
       - name: Fetch and independently verify reviewed release

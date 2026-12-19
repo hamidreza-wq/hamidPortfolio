@@ -52,7 +52,7 @@ manifest = {
         else f"Database schema {schema_from} -> {schema_to}: requires a reviewed migration deployment, not one-click Update."),
     "released_at": subprocess.check_output(["git", "show", "-s", "--format=%cI", "HEAD"], cwd=root).decode().strip(),
     "asset": {"name": "portfolio.zip", "sha256": hashlib.sha256(archive).hexdigest()},
-    "minimum_php": "8.3.0", "required_extensions": ["pdo_mysql", "fileinfo", "sodium", "zip", "curl", "dom", "mbstring"],
+    "minimum_php": "8.4.1", "required_extensions": ["pdo_mysql", "fileinfo", "sodium", "zip", "curl", "dom", "mbstring"],
     "database_engine": engine, "mysql_min": minimum, "mysql_max_exclusive": maximum,
     "schema_from": schema_from, "schema_to": schema_to,
 }
