@@ -11,6 +11,7 @@ use App\Models\NotificationPreference;
 use App\Models\PlatformNotice;
 use App\Models\User;
 use App\Services\Alerts;
+use App\Services\Health\LogSummary;
 use App\Services\PackageUpdates;
 use App\Services\Platform\Notices;
 use App\Services\VulnerabilityCheck;
@@ -179,6 +180,27 @@ class AlertEmailsTest extends TestCase
             return $mail->hasTo('owner@example.test') && in_array('Activity log', $titles, true)
                 && str_contains($text, 'page.updated [203.0.113.7]') && str_contains($text, 'HEALTH CHECKS');
         });
+    }
+
+    public function test_the_server_log_summary_reads_daily_log_files(): void
+    {
+        $storage = sys_get_temp_dir().'/logs-'.uniqid();
+        mkdir("$storage/logs", 0777, true);
+        $this->app->useStoragePath($storage);
+        $now = now();
+        file_put_contents("$storage/logs/laravel-".$now->copy()->subDay()->format('Y-m-d').'.log',
+            '['.$now->copy()->subHours(30)->format('Y-m-d H:i:s')."] production.ERROR: Too old\n"
+            .'['.$now->copy()->subHours(20)->format('Y-m-d H:i:s')."] production.ERROR: Yesterday evening\n");
+        file_put_contents("$storage/logs/laravel-".$now->format('Y-m-d').'.log',
+            '['.$now->copy()->subHour()->format('Y-m-d H:i:s')."] production.WARNING: This morning\n"
+            .'['.$now->copy()->subMinutes(5)->format('Y-m-d H:i:s')."] production.ERROR: Yesterday evening\n");
+
+        $summary = app(LogSummary::class)->since($now->copy()->subDay());
+
+        $this->assertFalse($summary['missing']);
+        $this->assertSame(3, $summary['total']);
+        $this->assertSame(['Yesterday evening', 'This morning'], array_column($summary['entries'], 'message'));
+        $this->assertSame(2, $summary['entries'][0]['count']);
     }
 
     public function test_the_daily_report_preview_prints_without_sending(): void

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1 - 2026-12-19 - Daily report reads daily log files
+
+Schema-preserving (16 → 16), `composer.lock` unchanged.
+
+- The daily report's "Server errors and warnings" section now reads the daily
+  log files the live server writes (`laravel-YYYY-MM-DD.log`), not only
+  `laravel.log`, so it no longer says "No server log file yet" on the live site.
+
 ## 0.8.0 - 2026-12-19 - Alert emails and Email settings
 
 Schema-changing (15 → 16): new `admin_settings` table and two columns on

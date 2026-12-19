@@ -6,7 +6,7 @@ use Carbon\CarbonImmutable;
 use DateTimeInterface;
 
 /**
- * Summarises the warnings and errors that Laravel wrote to storage/logs/laravel.log in a time window.
+ * Summarises the warnings and errors that Laravel wrote to storage/logs (laravel.log or the daily laravel-YYYY-MM-DD.log files) in a time window.
  * Only the end of the file is read (it grows to many megabytes), and repeats of one message are grouped.
  */
 class LogSummary
@@ -24,25 +24,44 @@ class LogSummary
      */
     public function since(DateTimeInterface $since): array
     {
-        $path = $this->path ?? storage_path('logs/laravel.log');
-        if (! is_file($path) || ! is_readable($path)) {
-            return ['entries' => [], 'total' => 0, 'truncated' => false, 'missing' => true];
+        // The live server writes one file per day (laravel-YYYY-MM-DD.log); others write laravel.log.
+        $files = $this->path !== null ? [$this->path] : (glob(storage_path('logs/laravel*.log')) ?: []);
+        $files = array_values(array_filter($files, fn (string $file): bool => is_file($file) && is_readable($file)
+            && ($this->path !== null || (int) filemtime($file) >= $since->getTimestamp())));
+        if ($files === []) {
+            $exists = $this->path !== null ? is_file($this->path) : (glob(storage_path('logs/laravel*.log')) ?: []) !== [];
+
+            return ['entries' => [], 'total' => 0, 'truncated' => false, 'missing' => ! $exists];
+        }
+        usort($files, fn (string $a, string $b): int => filemtime($a) <=> filemtime($b));
+
+        $cutoff = CarbonImmutable::instance($since)->format('Y-m-d H:i:s');
+        $groups = [];
+        $total = 0;
+        $truncated = false;
+        foreach ($files as $file) {
+            $truncated = $this->scan($file, $cutoff, $groups, $total) || $truncated;
         }
 
+        $entries = array_values($groups);
+        usort($entries, fn (array $a, array $b): int => [array_search($a['level'], self::LEVELS, true), -$a['count']] <=> [array_search($b['level'], self::LEVELS, true), -$b['count']]);
+
+        return ['entries' => $entries, 'total' => $total, 'truncated' => $truncated, 'missing' => false];
+    }
+
+    /** Adds one file's matching lines to $groups; true when its window did not fit in what was read. */
+    private function scan(string $path, string $cutoff, array &$groups, int &$total): bool
+    {
         $size = (int) filesize($path);
         $start = max(0, $size - self::MAX_BYTES);
         $handle = fopen($path, 'rb');
         if ($handle === false) {
-            return ['entries' => [], 'total' => 0, 'truncated' => false, 'missing' => true];
+            return false;
         }
         fseek($handle, $start);
         if ($start > 0) {
             fgets($handle); // Skip the partial first line.
         }
-
-        $cutoff = CarbonImmutable::instance($since)->format('Y-m-d H:i:s');
-        $groups = [];
-        $total = 0;
         $sawOlder = $start === 0;
         $pattern = '/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\] [\w-]+\.('.implode('|', self::LEVELS).'): (.*)$/';
 
@@ -72,11 +91,8 @@ class LogSummary
         }
         fclose($handle);
 
-        $entries = array_values($groups);
-        usort($entries, fn (array $a, array $b): int => [array_search($a['level'], self::LEVELS, true), -$a['count']] <=> [array_search($b['level'], self::LEVELS, true), -$b['count']]);
-
         // If the whole window did not fit in what was read, say so rather than under-report.
-        return ['entries' => $entries, 'total' => $total, 'truncated' => ! $sawOlder, 'missing' => false];
+        return ! $sawOlder;
     }
 
     /** One readable line: no JSON context, no server paths, no long hashes, at most 200 characters. */
