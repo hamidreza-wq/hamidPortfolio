@@ -101,6 +101,10 @@ class LogSummary
         $text = preg_replace('/ \{".*$/s', '', $text) ?? $text;
         $text = preg_replace('#/home/[^\s\'"\)\]]+/#', '', $text) ?? $text;
         $text = preg_replace('/\b[0-9a-f]{24,}\b/', '…', $text) ?? $text;
+        // Session ids, tokens and record numbers differ on every line of one problem, so hide them
+        // and the repeats group together (a database blip otherwise lists each visitor's session).
+        $text = preg_replace('/\b(?=[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{16,}\b/', '…', $text) ?? $text;
+        $text = preg_replace('/(=\s*)\d+\b/', '$1…', $text) ?? $text;
         $text = trim(preg_replace('/\s+/', ' ', $text) ?? $text);
 
         return mb_strlen($text) > 200 ? mb_substr($text, 0, 199).'…' : $text;
