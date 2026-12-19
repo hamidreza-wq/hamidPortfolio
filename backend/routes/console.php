@@ -36,3 +36,13 @@ Schedule::call(fn () => app(PrivacyData::class)->prune())
     ->dailyAt('03:45')->name('privacy:retention')->withoutOverlapping(10)->onOneServer();
 Schedule::call(fn () => PageView::where('viewed_at', '<', now()->subDays(config('portfolio.analytics_retention_days')))->delete())
     ->weekly()->name('analytics:prune')->withoutOverlapping(10)->onOneServer();
+
+// Alert emails (0.8.0).
+// Every five minutes: email administrators once when a new version of the website has gone live.
+Schedule::command('portfolio:announce-version')->everyFiveMinutes()->withoutOverlapping(10)->onOneServer();
+// Nightly: installed packages against the OSV vulnerability database; new advisories are emailed.
+Schedule::command('portfolio:vulnerability-check')->dailyAt('02:15')->withoutOverlapping(30)->onOneServer();
+// Daily report at 07:00 UK time, after the night's backup and checks, so they are in it.
+Schedule::command('portfolio:daily-report')->dailyAt('07:00')->timezone('Europe/London')->withoutOverlapping(30)->onOneServer();
+// Weekly software updates, Mondays 07:30 UK time.
+Schedule::command('portfolio:weekly-updates')->weeklyOn(1, '07:30')->timezone('Europe/London')->withoutOverlapping(30)->onOneServer();

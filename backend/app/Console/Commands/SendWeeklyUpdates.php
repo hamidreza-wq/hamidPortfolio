@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Mail\WeeklyUpdatesMail;
+use App\Models\NotificationPreference;
+use App\Services\PackageUpdates;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Console\Output\OutputInterface;
+use Throwable;
+
+/** Emails each administrator who wants it the list of newer releases of the site's packages. Scheduled weekly. */
+class SendWeeklyUpdates extends Command
+{
+    protected $signature = 'portfolio:weekly-updates {--preview : Print the email here instead of sending it}';
+
+    protected $description = 'Email administrators which of the site\'s packages have newer versions.';
+
+    public function handle(PackageUpdates $updates): int
+    {
+        $recipients = NotificationPreference::administrators()->filter(fn (array $row): bool => (bool) $row['preference']->weekly_updates);
+        if ($recipients->isEmpty() && ! $this->option('preview')) {
+            $this->info('No administrator has the weekly software updates email switched on.');
+
+            return self::SUCCESS;
+        }
+
+        $result = $updates->check();
+        if ($this->option('preview')) {
+            $mail = (new WeeklyUpdatesMail($result))->build();
+            $this->line('Subject: '.$mail->subject);
+            $this->output->write($mail->render(), false, OutputInterface::OUTPUT_RAW);
+
+            return self::SUCCESS;
+        }
+
+        $failed = 0;
+        foreach ($recipients as ['user' => $user]) {
+            try {
+                Mail::to($user->email)->send(new WeeklyUpdatesMail($result));
+            } catch (Throwable $exception) {
+                $failed++;
+                Log::error('Weekly software updates email could not be sent.', ['user' => $user->id, 'exception' => $exception::class, 'message' => $exception->getMessage()]);
+            }
+        }
+        $this->info('Weekly software updates sent to '.($recipients->count() - $failed).' administrator(s); '.count($result['updates']).' update(s) listed.');
+
+        return $failed === 0 ? self::SUCCESS : self::FAILURE;
+    }
+}

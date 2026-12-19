@@ -185,6 +185,8 @@ class AuthController extends Controller
         $request->session()->forget(self::PENDING);
         Auth::login($user);
         $request->session()->regenerate();
+        // Before this sign-in is recorded, so its own address doesn't count as already known.
+        app(Alerts::class)->signedIn($user, $request);
         AuditLog::create([
             'user_id' => $user->id,
             'action' => 'authentication.login',

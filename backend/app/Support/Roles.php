@@ -54,6 +54,8 @@ final class Roles
         'admin.media.*' => 'media',
         'admin.inbox.*' => 'messages', 'admin.testimonials.*' => 'messages',
         'admin.mailbox.*' => 'mailbox',
+        // Whoever controls the email account can read every email the site sends, so it goes with the Mailbox.
+        'admin.mail-settings.*' => 'mailbox',
         // SEO settings are content edits (titles, descriptions, alt text, redirects).
         'admin.seo.*' => 'content',
         'admin.analytics' => 'insight', 'admin.analytics.*' => 'insight', 'admin.platform.seo' => 'insight',

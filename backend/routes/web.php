@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\FontController;
 use App\Http\Controllers\Admin\HealthController;
 use App\Http\Controllers\Admin\HelpController;
 use App\Http\Controllers\Admin\MailboxController;
+use App\Http\Controllers\Admin\MailSettingsController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\PageController;
@@ -201,6 +202,12 @@ Route::middleware(['auth', 'auth.session', 'admin', 'admin.idle', 'admin.permiss
     Route::get('/inbox', [ContactMessageController::class, 'index'])->name('inbox.index');
     Route::patch('/inbox/{contactMessage}', [ContactMessageController::class, 'update'])->name('inbox.update');
     Route::delete('/inbox/{contactMessage}', [ContactMessageController::class, 'destroy'])->name('inbox.destroy');
+    // Email settings: the account the site sends mail through and the Mailbox reads. Owner-only
+    // (not in Roles::ROUTES), because whoever controls it can read every email the site sends.
+    Route::get('/email-settings', [MailSettingsController::class, 'show'])->name('mail-settings.show');
+    Route::put('/email-settings', [MailSettingsController::class, 'update'])->middleware('throttle:10,1')->name('mail-settings.update');
+    Route::post('/email-settings/test-send', [MailSettingsController::class, 'testSend'])->middleware('throttle:5,1')->name('mail-settings.test-send');
+    Route::post('/email-settings/test-mailbox', [MailSettingsController::class, 'testMailbox'])->middleware('throttle:5,1')->name('mail-settings.test-mailbox');
     // The owner's own email (IMAP/SMTP). Folder and UID travel as parameters
     // because IMAP folder names contain dots and slashes.
     Route::get('/mailbox', [MailboxController::class, 'index'])->middleware('throttle:mailbox-read')->name('mailbox.index');

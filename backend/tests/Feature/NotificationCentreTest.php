@@ -76,15 +76,16 @@ class NotificationCentreTest extends TestCase
         $this->assertNotNull($this->notice('Two-factor sign-in was turned off')->resolved_at);
     }
 
-    public function test_immediate_alerts_are_opt_in_batched_and_never_repeat_for_reworded_messages(): void
+    public function test_immediate_alerts_can_be_turned_off_are_batched_and_never_repeat_for_reworded_messages(): void
     {
         Mail::fake();
         $notices = app(Notices::class);
+        NotificationPreference::forUser($this->admin->id)->fill(['instant_alerts' => false])->save();
         $notices->put('test:one', 'health', 'high', 'Disk nearly full', 'Only 100 MB free.', 'admin.health');
 
         $this->artisan('platform:alerts')->assertSuccessful();
         Mail::assertNothingSent();
-        $this->assertNotNull($this->notice('Disk nearly full')->alerted_at, 'nobody opted in, so it is marked handled');
+        $this->assertNotNull($this->notice('Disk nearly full')->alerted_at, 'alerts are off, so it is marked handled');
 
         NotificationPreference::forUser($this->admin->id)->fill(['instant_alerts' => true, 'digest_frequency' => 'never'])->save();
         $notices->put('test:two', 'backups', 'high', 'Backup failed', 'Disk full.', 'admin.backups.index');

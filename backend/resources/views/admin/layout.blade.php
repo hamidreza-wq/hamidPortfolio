@@ -114,6 +114,9 @@
     @if($canOpen('admin.mailbox.index'))
     <a class="nav-link {{ request()->routeIs('admin.mailbox.*') ? 'active' : '' }}" href="{{ route('admin.mailbox.index') }}"><span class="nav-icon">✉</span>Mailbox <span class="nav-badge" data-mailbox-badge hidden></span></a>
     @endif
+    @if($canOpen('admin.mail-settings.show'))
+    <a class="nav-link {{ request()->routeIs('admin.mail-settings.*') ? 'active' : '' }}" href="{{ route('admin.mail-settings.show') }}"><span class="nav-icon">⚙</span>Email settings</a>
+    @endif
     @if($canOpen('admin.analytics'))
     <a class="nav-link {{ request()->routeIs('admin.analytics*') ? 'active' : '' }}" href="{{ route('admin.analytics') }}"><span class="nav-icon">⌁</span>Analytics</a>
     @endif

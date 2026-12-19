@@ -28,7 +28,7 @@ if engine not in ("mysql", "mariadb") or not all(re.fullmatch(r"\d+\.\d+\.\d+", 
     raise ValueError("Provide reviewed database-family compatibility bounds")
 destination.mkdir(parents=True, exist_ok=True)
 paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
-public = {"VERSION", "index.html", "styles.css", "app.mjs", "portfolio-data.mjs", "favicon.svg"}
+public = {"VERSION", "CHANGELOG.md", "index.html", "styles.css", "app.mjs", "portfolio-data.mjs", "favicon.svg"}
 with zipfile.ZipFile(destination / "portfolio.zip", "w", zipfile.ZIP_DEFLATED) as archive:
     for path in sorted(paths):
         if path not in public and not path.startswith("backend/"):

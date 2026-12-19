@@ -99,10 +99,13 @@ class PlatformController extends Controller
             'categories.*' => ['required', 'in:'.implode(',', array_keys(NotificationPreference::CATEGORIES)), 'distinct'],
             'digest_frequency' => ['required', 'in:never,daily,weekly'],
             'instant_alerts' => ['nullable', 'boolean'],
+            'daily_report' => ['nullable', 'boolean'],
+            'weekly_updates' => ['nullable', 'boolean'],
         ]);
         NotificationPreference::updateOrCreate(['user_id' => $request->user()->id], [
             'categories' => array_values($data['categories'] ?? []), 'digest_frequency' => $data['digest_frequency'],
             'instant_alerts' => $request->boolean('instant_alerts'),
+            'daily_report' => $request->boolean('daily_report'), 'weekly_updates' => $request->boolean('weekly_updates'),
         ]);
         $this->audit($request, 'notifications.preferences_changed', (string) $request->user()->id);
 

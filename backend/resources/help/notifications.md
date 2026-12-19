@@ -2,10 +2,10 @@
 
 Notifications collect everything that needs your attention in one place, in seven categories:
 
-- **Security**: a burst of failed sign-ins, two-factor sign-in being turned off, or a recovery code being used.
-- **Site health**: red checks on the [Health](/admin/health) page, such as errors, low disk space, an expiring certificate or a stopped scheduler.
+- **Security**: a burst of failed sign-ins, a sign-in from a new place, two-factor sign-in being turned on or off, a recovery code being used, passwords and users changed, backups downloaded, deleted or restored, personal data exported or erased, email settings changed, and security advisories for the software the site uses.
+- **Site health**: website errors, errors written to the server log, failed scheduled tasks, and red checks on the [Health](/admin/health) page, such as low disk space, an expiring certificate or a stopped scheduler.
 - **Backups** that fail.
-- **Updates**: new releases, and failed updates or deployments.
+- **Updates**: the website being updated to a new version (with what changed), new releases, and failed updates or deployments.
 - **Messages**: new contact messages, and testimonials waiting for review.
 - **SEO** problems and broken pages.
 - **GitHub** repositories to review.
@@ -24,7 +24,11 @@ The same problem never appears twice. A notification reopens only if it changes,
 Under **What you're told about, and how**:
 
 - Untick categories you don't want in your unread badge and emails. They still appear on the page.
-- **Email me straight away about high-priority alerts** sends an email when something serious happens, such as a failed backup or two-factor being turned off. Alerts are grouped, with at most one email every 15 minutes, and a problem that's only reworded doesn't email you again.
-- **Summary email** sends a daily or weekly roundup.
+- **Email me straight away about alerts** (on by default) emails every high- and medium-priority alert in the ticked categories, such as a website error, a failed backup, a sign-in from a new place or the website being updated. Alerts are grouped, with at most one email every 15 minutes, and a problem that's only reworded doesn't email you again. Low-priority items, such as unread contact messages, stay on this page.
+- **Daily report email** (on by default) arrives every morning at 07:00 UK time: health problems, security advisories, server errors and warnings, failed background tasks, backups, alerts and dashboard activity from the last 24 hours, with "!" next to anything that needs a look.
+- **Weekly software updates email** (on by default) arrives on Mondays at 07:30 UK time: which packages the site uses have a newer version, bigger updates first.
+- **Summary email** sends a daily or weekly roundup of unread notifications.
+
+Emails go to your dashboard account's email address, through the account set on [Email settings](/admin/help/email-settings).
 
 > Emails need the server's mail settings and its scheduler. They never contain message text, the names of people who wrote to you, or passwords: only what happened, and a link back here.

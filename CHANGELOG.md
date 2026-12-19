@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.8.0 - 2026-12-19 - Alert emails and Email settings
+
+Schema-changing (15 → 16): new `admin_settings` table and two columns on
+`notification_preferences`, so deploy with migrations (manual SSH release).
+`composer.lock` is unchanged. Ported from the Meisania dashboard (1.0.6–1.0.10).
+
+- Every update, error and piece of unusual activity is now emailed to
+  administrators. Immediate alerts are on by default and cover high- and
+  medium-priority notices (batched, at most one email per 15 minutes). The
+  migration turns them on, with every category, for existing administrators.
+- New alerts: website errors and failed scheduled tasks; errors written to the
+  server log; the website being updated to a new version (with its changelog
+  entry, checked every five minutes); a sign-in from an address not used in 90
+  days; passwords set, two-factor turned on, recovery codes renewed, sessions
+  signed out, users invited/changed/removed, backups downloaded, deleted or
+  restored, personal data exported or erased; email settings changed.
+- Failed sign-ins are counted over a rolling 15 minutes (was one hour), one
+  alert per window.
+- Nightly OSV vulnerability check (02:15) of every installed Composer and npm
+  package; each advisory is a security alert, resolved when it goes away.
+- Daily report email at 07:00 UK time: health, advisories, server errors and
+  warnings, failed tasks, backups, alerts, activity and waiting work.
+  `php artisan portfolio:daily-report --preview` prints it.
+- Weekly software updates email, Mondays 07:30 UK time.
+  `php artisan portfolio:weekly-updates --preview` prints it.
+- New owner-only **Email settings** page: change the SMTP and Mailbox (IMAP)
+  account from the dashboard, with test buttons. Empty fields fall back to
+  `.env`; passwords are encrypted; saving needs the dashboard password and
+  alerts every administrator through the old account first.
+- The release zip now includes CHANGELOG.md (never served) for the update email.
+
 ## 0.7.1 - 2026-12-17 - Dependency updates
 
 Schema-preserving (15 → 15). `composer.lock` changed, so the deploy runs
