@@ -13,6 +13,6 @@ class ContactMessageReceived extends Mailable
     {
         return $this->subject('Portfolio contact: '.$this->contactMessage->subject)
             ->replyTo($this->contactMessage->email, $this->contactMessage->name)
-            ->view('mail.contact-message');
+            ->view('mail.contact-message')->text('mail.text.contact-message');
     }
 }

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.5 - 2026-12-20 - Branded emails, database connection retry
+
+Schema-preserving (16 → 16), `composer.lock` unchanged.
+
+- Fix: the daily report listed bursts of "SQLSTATE[HY000] [2002] Operation not
+  permitted" errors. `127.0.0.1` is the right database address (the MySQL server
+  on the hosting machine itself); the errors came from Hostinger briefly refusing
+  new connections when many requests arrive in the same second. The site now
+  waits and retries a refused connection for about a second (100, 250, 600 ms)
+  before failing. Wrong settings (unknown database, bad password) still fail at once.
+- Every email (daily report, software updates, alerts, digest, contact messages,
+  test email) now uses a branded HTML design in the website's colours, with a
+  plain-text copy for mail apps that prefer it. Report lines show their time and
+  an Error/Warning badge in their own columns; sections that need a look come first.
+- `portfolio:daily-report --preview` and `portfolio:weekly-updates --preview`
+  print the plain-text email; add `--html=<file>` to save the designed version.
+
 ## 0.8.4 - 2026-12-19 - PHP 8.4
 
 Schema-preserving (16 → 16), `composer.lock` changed (run `composer install`).

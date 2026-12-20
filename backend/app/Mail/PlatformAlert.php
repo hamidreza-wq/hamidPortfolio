@@ -15,6 +15,6 @@ class PlatformAlert extends Mailable
             ? 'Portfolio alert: '.$this->items[0]['title']
             : 'Portfolio alert: '.count($this->items).' things need attention';
 
-        return $this->subject($subject)->view('mail.platform-alert');
+        return $this->subject($subject)->view('mail.platform-alert')->text('mail.text.platform-alert');
     }
 }

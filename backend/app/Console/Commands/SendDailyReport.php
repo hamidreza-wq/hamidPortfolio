@@ -14,7 +14,7 @@ use Throwable;
 /** Emails each administrator who wants it a summary of the last 24 hours. Scheduled every morning. */
 class SendDailyReport extends Command
 {
-    protected $signature = 'portfolio:daily-report {--preview : Print the report here instead of emailing it}';
+    protected $signature = 'portfolio:daily-report {--preview : Print the report here instead of emailing it} {--html= : With --preview, also save the designed HTML email to this file}';
 
     protected $description = 'Email administrators a summary of the last 24 hours (health, vulnerabilities, errors, alerts, activity).';
 
@@ -25,7 +25,11 @@ class SendDailyReport extends Command
         if ($this->option('preview')) {
             $mail = (new DailyReportMail($report))->build();
             $this->line('Subject: '.$mail->subject);
-            $this->output->write($mail->render(), false, OutputInterface::OUTPUT_RAW);
+            $this->output->write(view($mail->textView, $mail->buildViewData())->render(), false, OutputInterface::OUTPUT_RAW);
+            if ($path = $this->option('html')) {
+                file_put_contents($path, $mail->render());
+                $this->info("HTML email saved to {$path}");
+            }
 
             return self::SUCCESS;
         }

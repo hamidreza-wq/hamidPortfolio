@@ -14,7 +14,7 @@ use Throwable;
 /** Emails each administrator who wants it the list of newer releases of the site's packages. Scheduled daily at 02:00 UK time. */
 class SendWeeklyUpdates extends Command
 {
-    protected $signature = 'portfolio:weekly-updates {--preview : Print the email here instead of sending it}';
+    protected $signature = 'portfolio:weekly-updates {--preview : Print the email here instead of sending it} {--html= : With --preview, also save the designed HTML email to this file}';
 
     protected $description = 'Email administrators which of the site\'s packages have newer versions.';
 
@@ -31,7 +31,11 @@ class SendWeeklyUpdates extends Command
         if ($this->option('preview')) {
             $mail = (new WeeklyUpdatesMail($result))->build();
             $this->line('Subject: '.$mail->subject);
-            $this->output->write($mail->render(), false, OutputInterface::OUTPUT_RAW);
+            $this->output->write(view($mail->textView, $mail->buildViewData())->render(), false, OutputInterface::OUTPUT_RAW);
+            if ($path = $this->option('html')) {
+                file_put_contents($path, $mail->render());
+                $this->info("HTML email saved to {$path}");
+            }
 
             return self::SUCCESS;
         }
