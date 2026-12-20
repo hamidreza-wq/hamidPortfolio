@@ -176,10 +176,12 @@ class AlertEmailsTest extends TestCase
         Mail::assertSent(DailyReportMail::class, 1);
         Mail::assertSent(DailyReportMail::class, function (DailyReportMail $mail) {
             $titles = array_column($mail->report['sections'], 'title');
-            $text = $mail->build()->render();
+            $html = $mail->build()->render();
+            $text = view($mail->textView, $mail->buildViewData())->render();
 
             return $mail->hasTo('owner@example.test') && in_array('Activity log', $titles, true)
-                && str_contains($text, 'page.updated [203.0.113.7]') && str_contains($text, 'HEALTH CHECKS');
+                && str_contains($text, 'page.updated [203.0.113.7]') && str_contains($text, 'HEALTH CHECKS')
+                && str_contains($html, 'page.updated [203.0.113.7]') && str_contains($html, 'Your daily report');
         });
     }
 
@@ -251,8 +253,11 @@ class AlertEmailsTest extends TestCase
         $this->assertSame(3, $result['checked']);
         $this->assertSame(['acme/big', 'acme/fix'], array_column($result['updates'], 'name'));
         $this->assertSame(['major', 'patch'], array_column($result['updates'], 'kind'));
-        $text = (new WeeklyUpdatesMail($result))->build()->render();
-        $this->assertStringContainsString('acme/big 1.4.0 → 2.0.0 (server)', $text);
+        $mail = (new WeeklyUpdatesMail($result))->build();
+        $this->assertStringContainsString('acme/big 1.4.0 → 2.0.0 (server)', view($mail->textView, $mail->buildViewData())->render());
+        $html = $mail->render();
+        $this->assertStringContainsString('acme/big', $html);
+        $this->assertStringContainsString('Major', $html);
     }
 
     public function test_the_software_update_check_runs_every_day_at_two_am_uk_time(): void

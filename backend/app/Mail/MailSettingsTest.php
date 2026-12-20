@@ -9,6 +9,6 @@ class MailSettingsTest extends Mailable
 {
     public function build(): self
     {
-        return $this->subject('Portfolio studio: test email')->text('mail.mail-settings-test');
+        return $this->subject('Portfolio studio: test email')->view('mail.mail-settings-test')->text('mail.text.mail-settings-test');
     }
 }

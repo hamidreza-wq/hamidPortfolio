@@ -11,6 +11,6 @@ class PlatformDigest extends Mailable
     public function build(): self
     {
         return $this->subject('Portfolio studio: notifications to review')
-            ->view('mail.platform-digest');
+            ->view('mail.platform-digest')->text('mail.text.platform-digest');
     }
 }

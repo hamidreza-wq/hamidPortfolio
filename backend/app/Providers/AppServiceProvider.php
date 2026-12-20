@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Database\RetryingMySqlConnector;
 use App\Http\Controllers\Admin\MailboxController;
 use App\Models\User;
 use App\Services\Alerts;
@@ -31,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(MailboxClient::class, fn () => new WebklexMailboxClient((array) config('mailbox.imap')));
+        // Retry a refused database connection for about a second instead of failing the request.
+        $this->app->bind('db.connector.mysql', RetryingMySqlConnector::class);
     }
 
     /**
