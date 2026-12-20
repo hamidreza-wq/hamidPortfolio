@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.6 - 2026-12-20 - One alert per database blip
+
+Schema-preserving (16 → 16), `composer.lock` unchanged.
+
+- When the database refuses connections, each failed request used to add a
+  second line to the log ("Dashboard notification could not be recorded"), and
+  no alert was emailed because alerts are stored in that same database. The
+  failures are now counted in a small file instead, and once the database
+  answers again one "Database was briefly unreachable" alert (with the times
+  and the number of failed requests) is shown on the dashboard and emailed.
+
 ## 0.8.5 - 2026-12-20 - Branded emails, database connection retry
 
 Schema-preserving (16 → 16), `composer.lock` unchanged.

@@ -6,6 +6,7 @@ use App\Mail\PlatformAlert;
 use App\Models\NotificationPreference;
 use App\Models\PlatformNotice;
 use App\Models\PlatformRun;
+use App\Services\Platform\Notices;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -35,6 +36,7 @@ class SendPlatformAlerts extends Command
             return self::SUCCESS;
         }
         try {
+            app(Notices::class)->reportDatabaseOutage();
             $pending = PlatformNotice::visible()->whereIn('priority', self::PRIORITIES)->whereNull('alerted_at')
                 ->where('last_seen_at', '>=', now()->subDay())->orderBy('id')->get();
             if ($pending->isEmpty()) {
