@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.7 - 2026-12-22 - Security fix for Markdown, tooling updates
+
+Schema-preserving (16 → 16), `composer.lock` changed.
+
+- Security: `league/commonmark` 2.10.15 → 2.11.1. The advisory published on
+  22 Dec (GHSA-3jp3-hwvj-8g9p, medium) showed that about 32 KB of crafted
+  Markdown could get around the table and placeholder limits and use up a
+  128 MB memory limit.
+- Development only: `nunomaduro/collision` 8.9.6 → 8.10.0 and `vite`
+  8.4.4 → 8.4.5, as listed in the daily software updates email.
+
 ## 0.8.6 - 2026-12-20 - One alert per database blip
 
 Schema-preserving (16 → 16), `composer.lock` unchanged.
