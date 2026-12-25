@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.8 - 2026-12-25 - Laravel 13.49, tooling updates
+
+Schema-preserving (16 → 16), `composer.lock` changed.
+
+- `laravel/framework` 13.48.0 → 13.49.0 and `league/commonmark`
+  2.11.1 → 2.11.4.
+- Development only: `phpunit/phpunit` 13.5.4 → 13.5.5, `axios`
+  1.22.0 → 1.23.0, `laravel-vite-plugin` 3.2.1 → 3.2.2 and `vite`
+  8.4.5 → 8.4.6, as listed in the daily software updates email.
+
 ## 0.8.7 - 2026-12-22 - Security fix for Markdown, tooling updates
 
 Schema-preserving (16 → 16), `composer.lock` changed.
